@@ -1,65 +1,128 @@
-import Image from "next/image";
+import { Hero } from "@/components/portfolio/hero";
+import { SectionItem } from "@/components/portfolio/section-item";
+import { ProjectCard } from "@/components/portfolio/project-card";
+import { prisma } from "@/lib/prisma"; // Singleton Prisma Client
+import Link from "next/link";
 
-export default function Home() {
+export default async function HomePage() {
+  const profile = await prisma.profile.findFirst({
+    include: {
+      socialLinks: true,
+    },
+  });
+
+  // Fetching data secara paralel menggunakan Server Components
+  const [projects, experiences, educations, certifications] = await Promise.all(
+    [
+      prisma.project.findMany({ take: 3, orderBy: { createdAt: "desc" } }),
+      prisma.experience.findFirst({ orderBy: { startDate: "desc" } }),
+      prisma.education.findFirst({ orderBy: { startDate: "desc" } }),
+      prisma.certification.findFirst({ orderBy: { issueDate: "desc" } }),
+    ],
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="max-w-7xl mx-auto px-6 mt-10 pb-20">
+      {/* Jika data profile ada, tampilkan secara dinamis */}
+      {profile ? (
+        <Hero
+          name={profile.name}
+          role={profile.role}
+          bio={profile.bio}
+          avatarUrl={profile.avatarUrl}
+          socialLinks={profile.socialLinks}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      ) : (
+        <div className="py-10">Silakan isi data profil di Prisma Studio.</div>
+      )}
+
+      {/* Experience Section */}
+      <section className="mt-10">
+        <h2 className="text-2xl font-bold mb-4">Experience</h2>
+        {experiences ? (
+          <SectionItem
+            title={experiences.position}
+            subtitle={experiences.company}
+            date={`${experiences.startDate.getFullYear()} - ${experiences.endDate?.getFullYear() || "Present"}`}
+          />
+        ) : (
+          <p className="text-muted-foreground italic">
+            Belum ada data pengalaman.
           </p>
+        )}
+        <Link href="/experiences" className="text-sm font-bold hover:underline">
+          View Full Experience
+        </Link>
+      </section>
+
+      {/* Education Section */}
+      <section className="mt-12">
+        <h2 className="text-2xl font-bold mb-4">Education</h2>
+        {educations ? (
+          <SectionItem
+            imageUrl={educations.imageUrl}
+            title={educations.degree}
+            subtitle={educations.institution}
+            date={`${educations.startDate.getFullYear()} - ${educations.endDate?.getFullYear() || "Present"}`}
+          />
+        ) : (
+          <p className="text-muted-foreground italic">
+            Belum ada data pendidikan.
+          </p>
+        )}
+        <Link href="/educations" className="text-sm font-bold hover:underline">
+          View Full Education
+        </Link>
+      </section>
+
+      {/* Certification Section */}
+      <section className="mt-12">
+        <h2 className="text-2xl font-bold mb-4">Certification</h2>
+        {certifications ? (
+          <SectionItem
+            imageUrl={certifications.image}
+            title={certifications.name}
+            subtitle={certifications.issuingOrg}
+            date={`${certifications.issueDate.getFullYear()}`}
+          />
+        ) : (
+          <p className="text-muted-foreground italic">
+            Belum ada data sertifikasi.
+          </p>
+        )}
+        <Link
+          href="/certifications"
+          className="text-sm font-bold hover:underline"
+        >
+          View Full Certification
+        </Link>
+      </section>
+
+      {/* Projects Section */}
+      <section className="mt-20 text-center">
+        <h2 className="text-3xl font-bold">My Personal Projects</h2>
+        <p className="text-slate-500 mt-2 max-w-lg mx-auto">
+          I&apos;m gonna be honest. Most of these projects are only half done. A
+          lot of my other work are private.
+        </p>
+
+        <div className="flex flex-wrap justify-center gap-6 mt-10">
+          {projects.map((project) => (
+            <Link
+              href={`/projects/${project.id}`}
+              key={project.id}
+              className="group block h-full w-full md:w-[calc(33.333%-1.5rem)] max-w-100 text-left"
+            >
+              <ProjectCard
+                title={project.title}
+                description={project.description}
+                tags={project.techStack}
+                image={project.imageUrl || undefined}
+              />
+            </Link>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
