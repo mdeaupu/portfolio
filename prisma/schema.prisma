@@ -12,18 +12,79 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
+// Model untuk profil utama di halaman Home
+model Profile {
+  id          String       @id @default(cuid())
+  name        String
+  role        String
+  bio         String       @db.Text
+  email       String       @unique
+  avatarUrl   String?
+  resumeUrl   String?
+  socialLinks SocialLink[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
-model Post {
-  id        Int     @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean @default(false)
-  author    User    @relation(fields: [authorId], references: [id])
-  authorId  Int
+model SocialLink {
+  id        String  @id @default(cuid())
+  platform  String // e.g., "GitHub", "LinkedIn"
+  url       String
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+// Model untuk halaman Projects
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  content     String?  @db.Text // Penjelasan detail project
+  imageUrl    String?
+  repoUrl     String?
+  demoUrl     String?
+  techStack   String[] // Array string untuk tag teknologi (e.g., ["Next.js", "Prisma"])
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Model untuk halaman Experiences
+model Experience {
+  id          String    @id @default(cuid())
+  company     String
+  position    String
+  location    String?
+  startDate   DateTime
+  endDate     DateTime? // Null jika masih bekerja di sana
+  isCurrent   Boolean   @default(false)
+  description String    @db.Text
+  companyLogo String?
+  createdAt   DateTime  @default(now())
+}
+
+// Model untuk halaman Educations
+model Education {
+  id           String    @id @default(cuid())
+  institution  String
+  degree       String
+  fieldOfStudy String
+  startDate    DateTime
+  endDate      DateTime?
+  imageUrl     String?
+  description  String?   @db.Text
+  createdAt    DateTime  @default(now())
+}
+
+// Model untuk halaman Certifications
+model Certification {
+  id            String    @id @default(cuid())
+  name          String
+  issuingOrg    String // e.g., "Google", "Dicoding"
+  issueDate     DateTime
+  expiryDate    DateTime?
+  credentialId  String?
+  credentialUrl String?
+  image         String?
+  createdAt     DateTime  @default(now())
 }
