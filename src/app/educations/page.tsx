@@ -102,7 +102,7 @@ function EducationCard({
         )}
       >
         {/* Logo Instansi menggunakan Avatar Shadcn */}
-        <Avatar className="h-12 w-12 border rounded-xl bg-slate-50">
+        <Avatar className="h-12 w-12 rounded-xl bg-slate-50">
           {edu.imageUrl && (
             <AvatarImage src={edu.imageUrl} className="object-contain p-1" />
           )}

@@ -38,7 +38,7 @@ export default async function HomePage() {
 
       {/* Experience Section */}
       <section className="mt-10">
-        <h2 className="text-2xl font-bold mb-4">Experience</h2>
+        <h2 className="text-2xl font-bold mb-4">Experiences</h2>
         {experiences ? (
           <SectionItem
             title={experiences.position}
@@ -51,13 +51,13 @@ export default async function HomePage() {
           </p>
         )}
         <Link href="/experiences" className="text-sm font-bold hover:underline">
-          View Full Experience
+          View Full Experiences
         </Link>
       </section>
 
       {/* Education Section */}
       <section className="mt-12">
-        <h2 className="text-2xl font-bold mb-4">Education</h2>
+        <h2 className="text-2xl font-bold mb-4">Educations</h2>
         {educations ? (
           <SectionItem
             imageUrl={educations.imageUrl}
@@ -71,13 +71,13 @@ export default async function HomePage() {
           </p>
         )}
         <Link href="/educations" className="text-sm font-bold hover:underline">
-          View Full Education
+          View Full Educations
         </Link>
       </section>
 
       {/* Certification Section */}
       <section className="mt-12">
-        <h2 className="text-2xl font-bold mb-4">Certification</h2>
+        <h2 className="text-2xl font-bold mb-4">Certifications</h2>
         {certifications ? (
           <SectionItem
             imageUrl={certifications.image}
@@ -94,7 +94,7 @@ export default async function HomePage() {
           href="/certifications"
           className="text-sm font-bold hover:underline"
         >
-          View Full Certification
+          View Full Certifications
         </Link>
       </section>
 
