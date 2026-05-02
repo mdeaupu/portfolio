@@ -22,7 +22,7 @@ export function Hero({ name, role, bio, avatarUrl, socialLinks }: HeroProps) {
           Hi, I&apos;m {name}
         </h1>
         <p className="text-xl text-muted-foreground">{role}</p>
-        <p className="text-base leading-relaxed text-slate-600">{bio}</p>
+        <p className="text-base leading-relaxed text-slate-700">{bio}</p>
         <div className="flex gap-2">
           {socialLinks.map((link) => (
             <Button key={link.platform} variant="outline" size="icon" asChild>
@@ -38,7 +38,7 @@ export function Hero({ name, role, bio, avatarUrl, socialLinks }: HeroProps) {
           ))}
         </div>
       </div>
-      <Avatar className="h-32 w-32 border-2 border-slate-100">
+      <Avatar className="h-50 w-50 border-2 border-slate-100">
         <AvatarImage src={avatarUrl || ""} alt={name} />
         <AvatarFallback>{name.substring(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>

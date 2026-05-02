@@ -33,7 +33,7 @@ export function SectionItem({
           <p className="text-sm text-muted-foreground">{subtitle}</p>
         </div>
       </div>
-      <span className="text-xs md:text-sm text-slate-500 font-medium tabular-nums shrink-0 ml-4">
+      <span className="text-xs md:text-sm text-slate-700 font-medium tabular-nums shrink-0 ml-4">
         {date}
       </span>
     </div>
