@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 
 export default async function CertificationsPage() {
   // Mengambil semua data sertifikasi dari database
@@ -12,6 +13,10 @@ export default async function CertificationsPage() {
       issueDate: "desc",
     },
   });
+
+  if (certifications.length === 0) {
+    redirect("/");
+  }
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
@@ -37,29 +42,37 @@ export default async function CertificationsPage() {
             >
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Placeholder Logo / Image */}
-                <div className="h-16 w-16 bg-slate-100 rounded shrink-0 flex items-center justify-center overflow-hidden border">
+                <div className="h-16 w-16 md:h-48 md:w-48 bg-slate-100 rounded shrink-0 flex items-center justify-center overflow-hidden border">
                   {cert.image ? (
                     <Image
                       src={cert.image}
                       alt={cert.issuingOrg}
-                      width={64}
-                      height={64}
-                      className="object-contain"
+                      /* Gunakan class CSS untuk handle ukuran image agar mengikuti container parent */
+                      width={200}
+                      height={200}
+                      className="object-contain w-full h-full"
                     />
                   ) : (
-                    <div className="text-[10px] text-slate-400">Logo</div>
+                    <div className="text-[10px] md:text-sm text-slate-400">
+                      Logo
+                    </div>
                   )}
                 </div>
 
                 {/* Content */}
                 <div className="grow space-y-1">
-                  <h3 className="text-lg font-bold leading-tight">
+                  {/* Mobile: text-lg, Desktop: text-2xl atau text-xl */}
+                  <h3 className="text-lg md:text-2xl font-bold leading-tight">
                     {cert.name}
                   </h3>
-                  <p className="text-sm font-medium text-slate-700">
+
+                  {/* Mobile: text-sm, Desktop: text-base */}
+                  <p className="text-sm md:text-base font-medium text-slate-700">
                     {cert.issuingOrg}
                   </p>
-                  <div className="text-xs text-muted-foreground space-y-0.5">
+
+                  {/* Mobile: text-xs, Desktop: text-sm */}
+                  <div className="text-xs md:text-sm text-muted-foreground space-y-0.5">
                     <p>
                       Diterbitkan{" "}
                       {cert.issueDate.toLocaleDateString("id-ID", {
@@ -79,8 +92,9 @@ export default async function CertificationsPage() {
                     {cert.credentialUrl && (
                       <Button
                         variant="outline"
+                        /* Mobile: size sm, Desktop: default (lebih besar) */
                         size="sm"
-                        className="rounded-full px-6 font-semibold border-slate-300"
+                        className="rounded-full px-6 md:px-8 md:py-6 md:text-base font-semibold border-slate-300"
                         asChild
                       >
                         <a

@@ -1,26 +1,26 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Briefcase, Calendar } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { prisma } from "@/lib/prisma";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { Experience } from "../../../generated/prisma/client";
+import { redirect } from "next/navigation";
 
 export default async function ExperiencesPage() {
-  // Mengambil semua data experience diurutkan dari yang terbaru
+  // Ambil data pengalaman, urutkan dari yang terbaru
   const experiences = await prisma.experience.findMany({
-    orderBy: {
-      startDate: "desc",
-    },
+    orderBy: [{ isCurrent: "desc" }, { startDate: "desc" }],
   });
+
+  // 2. VALIDASI KRITIKAL: Jika data kosong, langsung tendang ke /
+  // Ini mencegah halaman di-render sama sekali
+  if (experiences.length === 0) {
+    redirect("/");
+  }
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
-      {/* Header & Back Button */}
+      {/* Header */}
       <div className="flex items-center gap-2 mb-6">
         <Link
           href="/"
@@ -33,51 +33,133 @@ export default async function ExperiencesPage() {
 
       <h1 className="text-4xl font-bold mb-10">All Experiences</h1>
 
-      {/* Experience Table */}
-      <div className="rounded-md border-t">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-b">
-              <TableHead className="w-37.5 font-medium text-slate-900">
-                Year
-              </TableHead>
-              <TableHead className="font-medium text-slate-900">
-                Experience
-              </TableHead>
-              <TableHead className="font-medium text-slate-900">
-                Where
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {experiences.length > 0 ? (
-              experiences.map((exp) => (
-                <TableRow key={exp.id} className="border-b">
-                  <TableCell className="text-slate-600">
-                    {exp.startDate.getFullYear()} –{" "}
-                    {exp.isCurrent ? "Present" : exp.endDate?.getFullYear()}
-                  </TableCell>
-                  <TableCell className="font-medium text-slate-900">
-                    {exp.position}
-                  </TableCell>
-                  <TableCell className="text-slate-600">
-                    {exp.company}
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={3}
-                  className="text-center py-10 text-muted-foreground"
-                >
-                  Belum ada data pengalaman.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+      {/* Timeline Container */}
+      <div className="relative">
+        {/* Vertical Line Gradient */}
+        <div className="absolute left-4 md:left-1/2 transform md:-translate-x-1/2 h-full w-px bg-linear-to-b from-primary/50 via-border to-transparent" />
+
+        <div className="space-y-16">
+          {experiences.map((exp, index) => {
+            const isEven = index % 2 === 0;
+
+            return (
+              <div
+                key={exp.id}
+                className="relative flex flex-col md:flex-row items-start md:items-center justify-between w-full"
+              >
+                {/* Left Side (Desktop Only) */}
+                <div className="hidden md:flex w-[45%] justify-end pr-12">
+                  {!isEven && <ExperienceCard exp={exp} align="right" />}
+                </div>
+
+                {/* Central Icon */}
+                <div className="relative z-10 flex items-center justify-center w-9 md:w-[10%]">
+                  <div className="h-9 w-9 rounded-full bg-background border-2 border-primary flex items-center justify-center shadow-sm">
+                    <Briefcase className="h-4 w-4 text-primary" />
+                  </div>
+                </div>
+
+                {/* Right Side / Mobile Content */}
+                <div className="w-full md:w-[45%] pl-12 md:pl-12">
+                  {isEven ? (
+                    <ExperienceCard exp={exp} align="left" />
+                  ) : (
+                    <div className="md:hidden">
+                      <ExperienceCard exp={exp} align="left" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Elemen Akhir Penutup Halus */}
+          <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between w-full h-8">
+            <div className="hidden md:flex w-[45%]" />
+            <div className="relative z-10 flex items-center justify-center w-9 md:w-[10%]">
+              <div className="h-1.5 w-1.5 rounded-full bg-border/50" />
+            </div>
+            <div className="w-full md:w-[45%]" />
+          </div>
+        </div>
       </div>
     </main>
+  );
+}
+
+// Komponen Kartu Experience (Gaya Identik dengan EducationCard)
+function ExperienceCard({
+  exp,
+  align,
+}: {
+  exp: Experience; // Sesuaikan dengan tipe data Experience Anda
+  align: "left" | "right";
+}) {
+  const startYear = exp.startDate.getFullYear();
+  const endYear =
+    exp.isCurrent || !exp.endDate ? "Present" : exp.endDate.getFullYear();
+
+  return (
+    <div
+      className={cn(
+        // Menambahkan 'w-full max-w-sm' agar ukuran di desktop sama terbatasnya seperti di mobile
+        "relative p-6 rounded-3xl bg-card/50 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl shadow-2xs hover:shadow-primary/5 w-full max-w-sm",
+        // Mengatur margin auto agar kartu tetap menempel ke arah timeline (kanan atau kiri)
+        align === "right" ? "md:text-right md:ml-auto" : "text-left md:mr-auto",
+      )}
+    >
+      {/* Date Badge */}
+      <div
+        className={cn(
+          "flex items-center gap-1.5 text-xs font-bold text-primary mb-4 tracking-widest uppercase",
+          align === "right" ? "md:justify-end" : "justify-start",
+        )}
+      >
+        <Calendar className="h-3 w-3" />
+        <span>
+          {startYear} — {endYear}
+        </span>
+      </div>
+
+      <div
+        className={cn(
+          "flex items-start gap-4 mb-4",
+          align === "right" ? "md:flex-row-reverse" : "flex-row",
+        )}
+      >
+        {/* Logo Perusahaan (Avatar) */}
+        <Avatar className="h-14 w-14 rounded-2xl border-2 border-background shadow-sm shrink-0">
+          {exp.companyLogo && (
+            <AvatarImage src={exp.companyLogo} className="object-cover" />
+          )}
+          <AvatarFallback className="bg-primary/5 text-primary text-sm font-bold">
+            {exp.company.substring(0, 2).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+
+        <div className="space-y-1">
+          <h3 className="font-bold text-xl text-foreground leading-none group-hover:text-primary transition-colors">
+            {exp.position}
+          </h3>
+          <p className="text-sm font-medium text-muted-foreground  tracking-wider">
+            {exp.company}
+          </p>
+        </div>
+      </div>
+
+      {exp.description && (
+        <p className="text-sm text-muted-foreground leading-relaxed font-normal">
+          {exp.description}
+        </p>
+      )}
+
+      {/* Accent Decoration */}
+      <div
+        className={cn(
+          "absolute top-6 bottom-6 w-1 bg-primary/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity",
+          align === "right" ? "-right-px" : "-left-px",
+        )}
+      />
+    </div>
   );
 }
