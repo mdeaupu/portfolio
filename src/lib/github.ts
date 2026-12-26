@@ -23,6 +23,22 @@ export interface GitHubCommit {
   html_url: string;
 }
 
+function githubHeaders(): Record<string, string> {
+  const token =
+    process.env.GITHUB_TOKEN?.trim() || process.env.GITHUB_ACCESS_TOKEN?.trim();
+
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "dezan-portfolio",
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return headers;
+}
+
 export async function getGithubStats(
   repoUrl: string | null,
 ): Promise<GitHubRepo | null> {
@@ -33,11 +49,8 @@ export async function getGithubStats(
   const repo = parts[parts.length - 1];
 
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-    headers: {
-      Authorization: `token ${process.env.GITHUB_ACCESS_TOKEN}`,
-    },
+    headers: githubHeaders(),
     next: { revalidate: 0 }, // Ini cara paling ampuh di Next.js terbaru untuk mematikan cache total
-    // atau next: { revalidate: 0 }
   });
 
   if (!res.ok) return null;
@@ -57,9 +70,7 @@ export async function getRecentCommits(
     const res = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/commits?per_page=5`,
       {
-        headers: {
-          Authorization: `token ${process.env.GITHUB_ACCESS_TOKEN}`,
-        },
+        headers: githubHeaders(),
         next: { revalidate: 0 },
       },
     );
@@ -81,11 +92,9 @@ export async function getPortfolioProjects() {
 
     // 2. Ambil data dari GitHub untuk mendapatkan statistik terbaru (Stars/Language)
     const githubRes = await fetch(
-      `https://api.github.com/users/USERNAME_ANDA/repos`,
+      `https://api.github.com/users/${process.env.GITHUB_USERNAME?.trim() || "mdeaupu"}/repos`,
       {
-        headers: {
-          Authorization: `token ${process.env.GITHUB_ACCESS_TOKEN}`,
-        },
+        headers: githubHeaders(),
         next: { revalidate: 3600 },
       },
     );

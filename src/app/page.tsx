@@ -14,6 +14,8 @@ export default async function HomePage() {
   // Fetching data secara paralel menggunakan Server Components
   const [projects, experiences, educations, certifications] = await Promise.all(
     [
+      // TODO(Prompt 4): add `where: { isPublished: true }` to this query only
+      // after the isPublished migration and backfill of existing projects.
       prisma.project.findMany({ take: 3, orderBy: { createdAt: "desc" } }),
       prisma.experience.findMany({ take: 1, orderBy: { startDate: "desc" } }),
       prisma.education.findMany({ take: 1, orderBy: { startDate: "desc" } }),
@@ -54,7 +56,7 @@ export default async function HomePage() {
             Belum ada data pengalaman.
           </p>
         )}
-        {Array.isArray(experiences) && experiences.length > 0 && (
+        {experiences.length > 0 && (
           <Link
             href="/experiences"
             className="text-sm font-bold hover:underline"
@@ -67,7 +69,7 @@ export default async function HomePage() {
       {/* Education Section */}
       <section className="mt-12">
         <h2 className="text-2xl font-bold mb-4">Educations</h2>
-        {educations ? (
+        {educations.length > 0 ? (
           <SectionItem
             imageUrl={educations[0].imageUrl}
             title={educations[0].degree}
@@ -79,7 +81,7 @@ export default async function HomePage() {
             Belum ada data pendidikan.
           </p>
         )}
-        {Array.isArray(educations) && educations.length > 0 && (
+        {educations.length > 0 && (
           <Link
             href="/educations"
             className="text-sm font-bold hover:underline"
@@ -92,7 +94,7 @@ export default async function HomePage() {
       {/* Certification Section */}
       <section className="mt-12">
         <h2 className="text-2xl font-bold mb-4">Certifications</h2>
-        {certifications ? (
+        {certifications.length > 0 ? (
           <SectionItem
             imageUrl={certifications[0].image}
             title={certifications[0].name}
@@ -104,7 +106,7 @@ export default async function HomePage() {
             Belum ada data sertifikasi.
           </p>
         )}
-        {Array.isArray(certifications) && certifications.length > 0 && (
+        {certifications.length > 0 && (
           <Link
             href="/certifications"
             className="text-sm font-bold hover:underline"

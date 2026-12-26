@@ -12,18 +12,54 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ExperienceType {
+  EMPLOYMENT
+  INTERNSHIP
+  FREELANCE
+  ORGANIZATION
+  VOLUNTEER
+  COMMITTEE
+  PROJECT_BASED
+}
+
+enum ProjectStatus {
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProjectCategory {
+  WEB_DEVELOPMENT
+  BACKEND
+  FULL_STACK
+  AI_ML
+  ACADEMIC
+  OPEN_SOURCE
+  OTHER
+}
+
+enum SyncStatus {
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
 // Model untuk profil utama di halaman Home
 model Profile {
-  id          String       @id @default(cuid())
-  name        String
-  role        String
-  bio         String       @db.Text
-  email       String       @unique
-  avatarUrl   String?
-  resumeUrl   String?
-  socialLinks SocialLink[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id                String       @id @default(cuid())
+  name              String
+  role              String
+  bio               String       @db.Text
+  email             String       @unique
+  avatarUrl         String?
+  resumeUrl         String?
+  headline          String?
+  showEmail         Boolean      @default(false)
+  location          String?
+  availabilityStatus String?
+  socialLinks       SocialLink[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
 }
 
 model SocialLink {
@@ -31,36 +67,80 @@ model SocialLink {
   platform  String // e.g., "GitHub", "LinkedIn"
   url       String
   profileId String
+  label     String?
+  sortOrder Int     @default(0)
+  isVisible Boolean @default(true)
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, sortOrder])
 }
 
 // Model untuk halaman Projects
 model Project {
-  id          String   @id @default(cuid())
-  title       String
-  description String   @db.Text
-  content     String?  @db.Text // Penjelasan detail project
-  imageUrl    String?
-  repoUrl     String?
-  demoUrl     String?
-  techStack   String[] // Array string untuk tag teknologi (e.g., ["Next.js", "Prisma"])
-  isFeatured  Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                    String          @id @default(cuid())
+  slug                  String          @unique
+  title                 String
+  subtitle              String?
+  description           String          @db.Text
+  content               String?         @db.Text // Penjelasan detail project
+  imageUrl              String?
+  repoUrl               String?
+  demoUrl               String?
+  documentationUrl      String?
+  problem               String?         @db.Text
+  solution              String?         @db.Text
+  role                  String?
+  contributions         String[]        @default([])
+  features              String[]        @default([])
+  learnings             String[]        @default([])
+  galleryUrls           String[]        @default([])
+  techStack             String[]        @default([]) // Array string untuk tag teknologi (e.g., ["Next.js", "Prisma"])
+  category              ProjectCategory @default(OTHER)
+  status                ProjectStatus   @default(IN_PROGRESS)
+  isFeatured            Boolean         @default(false)
+  isPublished           Boolean         @default(false)
+  startDate             DateTime?
+  endDate               DateTime?
+  sortOrder             Int             @default(0)
+  syncFromGithub        Boolean         @default(false)
+  githubRepoId          String?         @unique
+  githubFullName        String?
+  githubDescription     String?         @db.Text
+  githubStars           Int             @default(0)
+  githubForks           Int             @default(0)
+  githubPrimaryLanguage String?
+  githubTopics          String[]        @default([])
+  githubPushedAt        DateTime?
+  githubSyncedAt        DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  @@index([isPublished, isFeatured, sortOrder])
+  @@index([status])
+  @@index([category])
 }
 
 // Model untuk halaman Experiences
 model Experience {
-  id          String    @id @default(cuid())
-  company     String
-  position    String
-  location    String?
-  startDate   DateTime
-  endDate     DateTime? // Null jika masih bekerja di sana
-  isCurrent   Boolean   @default(false)
-  description String    @db.Text
-  companyLogo String?
-  createdAt   DateTime  @default(now())
+  id               String         @id @default(cuid())
+  company          String
+  position         String
+  type             ExperienceType @default(PROJECT_BASED)
+  location         String?
+  startDate        DateTime
+  endDate          DateTime? // Null jika masih bekerja di sana
+  isCurrent        Boolean        @default(false)
+  description      String         @db.Text
+  companyLogo      String?
+  organizationUrl  String?
+  responsibilities String[]       @default([])
+  achievements     String[]       @default([])
+  technologies     String[]       @default([])
+  sortOrder        Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([sortOrder, startDate])
 }
 
 // Model untuk halaman Educations
@@ -69,22 +149,55 @@ model Education {
   institution  String
   degree       String
   fieldOfStudy String
+  location     String?
   startDate    DateTime
   endDate      DateTime?
+  isCurrent    Boolean   @default(false)
+  gpa          String?
+  coursework   String[]  @default([])
+  achievements String[]  @default([])
   imageUrl     String?
   description  String?   @db.Text
+  sortOrder    Int       @default(0)
   createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([sortOrder, startDate])
 }
 
 // Model untuk halaman Certifications
 model Certification {
-  id            String    @id @default(cuid())
-  name          String
-  issuingOrg    String // e.g., "Google", "Dicoding"
-  issueDate     DateTime
-  expiryDate    DateTime?
-  credentialId  String?
-  credentialUrl String?
-  image         String?
-  createdAt     DateTime  @default(now())
+  id             String    @id @default(cuid())
+  name           String
+  issuingOrg     String // e.g., "Google", "Dicoding"
+  issueDate      DateTime
+  expiryDate     DateTime?
+  description    String?   @db.Text // legacy dari migrasi awal
+  url            String?   // legacy dari migrasi awal
+  credentialId   String?
+  credentialUrl  String?
+  image          String?
+  credentialType String?
+  category       String?
+  skills         String[]  @default([])
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([sortOrder, issueDate])
+}
+
+// Catatan hasil sinkronisasi bot GitHub Actions (keep-alive Supabase)
+model SyncLog {
+  id           String     @id @default(cuid())
+  source       String     @default("github")
+  status       SyncStatus
+  reposFetched Int        @default(0)
+  reposCreated Int        @default(0)
+  reposUpdated Int        @default(0)
+  reposSkipped Int        @default(0)
+  errorMessage String?    @db.Text
+  ranAt        DateTime   @default(now())
+
+  @@index([source, ranAt])
 }

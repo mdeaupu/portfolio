@@ -1,0 +1,32 @@
+name: Sync GitHub & Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: "0 3 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger portfolio sync endpoint
+        env:
+          PORTFOLIO_SITE_URL: ${{ secrets.PORTFOLIO_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -eu
+          if [ -z "${PORTFOLIO_SITE_URL}" ]; then
+            echo "PORTFOLIO_SITE_URL secret is not set." >&2
+            exit 1
+          fi
+          if [ -z "${CRON_SECRET}" ]; then
+            echo "CRON_SECRET secret is not set." >&2
+            exit 1
+          fi
+          BASE_URL="${PORTFOLIO_SITE_URL%/}"
+          curl --fail-with-body -sS --max-time 30 -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${BASE_URL}/api/cron/sync-github"
