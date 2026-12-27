@@ -4,10 +4,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { Education } from "../../../generated/prisma/client";
-import { redirect } from "next/navigation";
+import { Container } from "@/components/layout/container";
+
+export const revalidate = 3600;
 
 export default async function EducationsPage() {
-  // Ambil data pendidikan, urutkan dari tahun terkecil (seperti di gambar)
   const educations = await prisma.education.findMany({
     orderBy: {
       startDate: "desc",
@@ -15,7 +16,22 @@ export default async function EducationsPage() {
   });
 
   if (educations.length === 0) {
-    redirect("/");
+    return (
+      <main className="w-full py-10">
+        <Container>
+          <h1 className="text-3xl font-bold mb-6">Education</h1>
+          <p className="text-muted-foreground mb-6">
+            No education data available yet.
+          </p>
+          <Link
+            href="/"
+            className="text-sm font-medium hover:underline transition-colors"
+          >
+            Back to home
+          </Link>
+        </Container>
+      </main>
+    );
   }
 
   return (
@@ -31,7 +47,7 @@ export default async function EducationsPage() {
         <span className="text-xl font-medium">mdeaupu</span>
       </div>
 
-      <h1 className="text-4xl font-bold mb-10">All Educations</h1>
+      <h1 className="text-4xl font-bold mb-10">All Education</h1>
 
       {/* Timeline Container */}
       <div className="relative">

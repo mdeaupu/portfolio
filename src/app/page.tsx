@@ -4,6 +4,8 @@ import { ProjectCard } from "@/components/portfolio/project-card";
 import { prisma } from "@/lib/prisma"; // Singleton Prisma Client
 import Link from "next/link";
 
+export const revalidate = 3600;
+
 export default async function HomePage() {
   const profile = await prisma.profile.findFirst({
     include: {
@@ -53,12 +55,12 @@ export default async function HomePage() {
           />
         ) : (
           <p className="text-muted-foreground italic">
-            Belum ada data pengalaman.
+            No experience data yet.
           </p>
         )}
         {experiences.length > 0 && (
           <Link
-            href="/experiences"
+            href="/experience"
             className="text-sm font-bold hover:underline"
           >
             View Full Experiences
@@ -78,12 +80,12 @@ export default async function HomePage() {
           />
         ) : (
           <p className="text-muted-foreground italic">
-            Belum ada data pendidikan.
+            No education data yet.
           </p>
         )}
         {educations.length > 0 && (
           <Link
-            href="/educations"
+            href="/education"
             className="text-sm font-bold hover:underline"
           >
             View Full Educations
@@ -103,7 +105,7 @@ export default async function HomePage() {
           />
         ) : (
           <p className="text-muted-foreground italic">
-            Belum ada data sertifikasi.
+            No certification data yet.
           </p>
         )}
         {certifications.length > 0 && (

@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
   images: {
     remotePatterns: [
@@ -24,6 +23,20 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+  },
+  redirects() {
+    return [
+      {
+        source: "/experiences",
+        destination: "/experience",
+        permanent: true,
+      },
+      {
+        source: "/educations",
+        destination: "/education",
+        permanent: true,
+      },
+    ];
   },
 };
 

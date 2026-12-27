@@ -4,10 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
-import { redirect } from "next/navigation";
+import { Container } from "@/components/layout/container";
+
+export const revalidate = 3600;
 
 export default async function CertificationsPage() {
-  // Mengambil semua data sertifikasi dari database
   const certifications = await prisma.certification.findMany({
     orderBy: {
       issueDate: "desc",
@@ -15,7 +16,22 @@ export default async function CertificationsPage() {
   });
 
   if (certifications.length === 0) {
-    redirect("/");
+    return (
+      <main className="w-full py-10">
+        <Container>
+          <h1 className="text-3xl font-bold mb-6">Certifications</h1>
+          <p className="text-muted-foreground mb-6">
+            No certification data available yet.
+          </p>
+          <Link
+            href="/"
+            className="text-sm font-medium hover:underline transition-colors"
+          >
+            Back to home
+          </Link>
+        </Container>
+      </main>
+    );
   }
 
   return (
@@ -74,16 +90,16 @@ export default async function CertificationsPage() {
                   {/* Mobile: text-xs, Desktop: text-sm */}
                   <div className="text-xs md:text-sm text-muted-foreground space-y-0.5">
                     <p>
-                      Diterbitkan{" "}
-                      {cert.issueDate.toLocaleDateString("id-ID", {
+                      Issued{" "}
+                      {cert.issueDate.toLocaleDateString("en-US", {
                         month: "long",
                         year: "numeric",
                       })}
                       {cert.expiryDate &&
-                        ` • Kedaluwarsa ${cert.expiryDate.toLocaleDateString("id-ID", { month: "long", year: "numeric" })}`}
+                        ` • Expires ${cert.expiryDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}`}
                     </p>
                     {cert.credentialId && (
-                      <p>ID Kredensial {cert.credentialId}</p>
+                      <p>Credential ID {cert.credentialId}</p>
                     )}
                   </div>
 
@@ -102,7 +118,7 @@ export default async function CertificationsPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Tampilkan kredensial
+                          Show credential
                         </a>
                       </Button>
                     )}
