@@ -25,10 +25,16 @@ export const metadata: Metadata = {
   },
   description:
     "Software engineering portfolio of Dezan — projects, experience, education, and certifications.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     siteName: "Dezan.dev",
     type: "website",
     locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 
@@ -45,9 +51,15 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col items-center">
         <ThemeProvider>
+          <a 
+            href="#main-content" 
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          >
+            Skip to content
+          </a>
           <div className="flex min-h-screen flex-col w-full">
             <Navbar />
-            <main className="flex-1 w-full">{children}</main>
+            <main id="main-content" className="flex-1 w-full">{children}</main>
             <Footer />
           </div>
         </ThemeProvider>

@@ -9,6 +9,15 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "About",
+  description: "Get to know me better — my background, interests, skills, and what drives me in the world of technology.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "About | Dezan.dev",
+    description: "Get to know me better — my background, interests, skills, and what drives me in the world of technology.",
+    url: "/about",
+  },
 };
 
 export default async function AboutPage() {

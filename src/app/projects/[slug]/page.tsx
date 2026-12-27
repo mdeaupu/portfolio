@@ -71,9 +71,13 @@ export async function generateMetadata({
   return {
     title: project.title,
     description: project.description,
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+    },
     openGraph: {
-      title: project.title,
+      title: `${project.title} | Dezan.dev`,
       description: project.description,
+      url: `/projects/${project.slug}`,
       images: project.imageUrl ? [project.imageUrl] : [],
     },
   };

@@ -9,6 +9,15 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Certifications",
+  description: "A collection of verified learning paths and certifications that reflect my continuous learning and skill development.",
+  alternates: {
+    canonical: "/certifications",
+  },
+  openGraph: {
+    title: "Certifications | Dezan.dev",
+    description: "A collection of verified learning paths and certifications that reflect my continuous learning and skill development.",
+    url: "/certifications",
+  },
 };
 
 export default async function CertificationsPage() {

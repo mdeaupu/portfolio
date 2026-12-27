@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dezan.dev — Software & AI Engineering Portfolio
 
-## Getting Started
+A modern, professional portfolio website built with Next.js 16, showcasing projects, experience, education, and certifications. The site features automated GitHub synchronization, contact form integration, and comprehensive SEO optimization.
 
-First, run the development server:
+## Tech Stack
+
+- **Framework:** Next.js 16.2.4 (App Router) with React 19.2.4
+- **Language:** TypeScript 5
+- **Styling:** Tailwind CSS v4
+- **Database:** Supabase PostgreSQL via Prisma 7.8.0 (`@prisma/adapter-pg`)
+- **Email:** Resend (contact form)
+- **Validation:** Zod 4.6.7
+- **Theming:** `next-themes` with system preference support
+- **Icons:** Lucide React, React Icons
+- **Deployment:** Vercel
+
+## Features
+
+- **Dynamic Content:** Portfolio data served from Supabase PostgreSQL
+- **GitHub Sync:** Automated repository metadata sync via GitHub Actions (every 3 days)
+- **Contact Form:** Server-side validated form with Resend integration
+- **SEO Optimized:** Dynamic sitemap, robots.txt, Open Graph images, JSON-LD schema
+- **Accessibility:** WCAG 2.2 AA compliant with skip-to-content link, semantic HTML, keyboard navigation
+- **Dark Mode:** System-aware theme switching with manual toggle
+- **Responsive:** Mobile-first design with optimized layouts
+
+## Routes
+
+- `/` — Homepage with hero, stats, featured projects
+- `/about` — Professional background and skills
+- `/experience` — Work experience and roles
+- `/education` — Academic history
+- `/certifications` — Verified certifications
+- `/projects` — Project showcase with filters
+- `/projects/[slug]` — Detailed project pages
+- `/contact` — Contact information and form
+- `/api/cron/sync-github` — GitHub sync endpoint (protected)
+- `/api/contact` — Contact form submission endpoint
+
+## Environment Variables
+
+Required environment variables (see `.env.example` for template):
+
+- `DATABASE_URL` — Supabase Transaction Pooler connection string (port 6543)
+- `DIRECT_URL` — Supabase Session Pooler for Prisma migrations (port 5432)
+- `NEXT_PUBLIC_SITE_URL` — Public site URL (defaults to `https://mdeaupu.vercel.app`)
+- `CRON_SECRET` — Secret for protecting the GitHub sync endpoint
+- `GITHUB_USERNAME` — GitHub username for sync (defaults to `mdeaupu`)
+- `GITHUB_TOKEN` — GitHub personal access token (optional, for higher rate limits)
+- `GITHUB_PORTFOLIO_TOPIC` — Repository topic filter (defaults to `portfolio`)
+- `RESEND_API_KEY` — Resend API key for contact form
+- `CONTACT_EMAIL_TO` — Recipient email for contact form submissions
+
+## Development
+
+Install dependencies and run the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` — Start development server
+- `npm run build` — Build for production
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint
+- `npm run typecheck` — Run TypeScript compiler check
+- `npx prisma migrate deploy` — Apply database migrations
+- `npx prisma generate` — Generate Prisma client
 
-## Learn More
+## Database Migrations
 
-To learn more about Next.js, take a look at the following resources:
+The project uses Prisma 7.8.0 with Supabase PostgreSQL. Apply migrations in production:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx prisma migrate deploy
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Important:** Never modify existing migrations in `prisma/migrations/20260428131045_init/`. Only create new migrations for schema changes.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The site is optimized for Vercel deployment:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Set all required environment variables in Vercel project settings
+2. Connect GitHub repository
+3. Deploy automatically on push to main branch
+
+Ensure `DATABASE_URL` and `DIRECT_URL` are configured for Supabase connection pooling.
+
+## Project Structure
+
+- `src/app/` — Next.js App Router pages and API routes
+- `src/components/` — React components (UI, layout, features)
+- `src/lib/` — Utilities, Prisma client, formatting helpers
+- `prisma/` — Database schema and migrations
+- `docs/` — Project documentation (PRD, architecture, design system)
+- `public/` — Static assets (images, documents)
+
+## License
+
+This is a personal portfolio project. All content and design are proprietary.

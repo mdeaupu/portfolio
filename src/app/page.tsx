@@ -112,8 +112,28 @@ export default async function HomePage() {
   const githubLink = safeSocialLinks.find((l) => l.platform.toLowerCase() === "github")?.url;
   const linkedinLink = safeSocialLinks.find((l) => l.platform.toLowerCase() === "linkedin")?.url;
 
+  // JSON-LD Person schema
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://mdeaupu.vercel.app").replace(/\/$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile?.name || "Dezan",
+    jobTitle: profile?.role || "Software & AI Engineering",
+    url: baseUrl,
+    ...(profile?.showEmail && profile?.email ? { email: profile.email } : {}),
+    sameAs: safeSocialLinks.map((link) => link.url),
+  };
+  // Sanitize JSON-LD to prevent XSS (safe for dangerouslySetInnerHTML per Next.js docs)
+  const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+
   return (
-    <main className="max-w-7xl mx-auto px-6 py-12 space-y-16 md:space-y-24">
+    <>
+      {/* JSON-LD structured data for search engines */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString }}
+      />
+      <main className="max-w-7xl mx-auto px-6 py-12 space-y-16 md:space-y-24">
       {/* Hero Section */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         <div className="space-y-6">
@@ -423,6 +443,7 @@ export default async function HomePage() {
             : undefined
         }
       />
-    </main>
+      </main>
+    </>
   );
 }

@@ -10,6 +10,15 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Experience",
+  description: "A journey of learning, building, and contributing — from academic projects, organization, to real-world development.",
+  alternates: {
+    canonical: "/experience",
+  },
+  openGraph: {
+    title: "Experience | Dezan.dev",
+    description: "A journey of learning, building, and contributing — from academic projects, organization, to real-world development.",
+    url: "/experience",
+  },
 };
 
 export default async function ExperiencePage() {

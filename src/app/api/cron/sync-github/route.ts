@@ -248,7 +248,9 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     revalidatePath("/");
+    revalidatePath("/about");
     revalidatePath("/projects");
+    revalidatePath("/sitemap.xml");
     for (const slug of slugsToRevalidate) {
       revalidatePath(`/projects/${slug}`);
     }

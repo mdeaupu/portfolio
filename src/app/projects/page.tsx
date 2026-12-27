@@ -10,6 +10,14 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Projects",
   description: "A showcase of real projects I've built, from academic works to practical applications, focusing on solving real-world problems with technology.",
+  alternates: {
+    canonical: "/projects",
+  },
+  openGraph: {
+    title: "Projects | Dezan.dev",
+    description: "A showcase of real projects I've built, from academic works to practical applications, focusing on solving real-world problems with technology.",
+    url: "/projects",
+  },
 };
 
 export default async function ProjectsPage() {

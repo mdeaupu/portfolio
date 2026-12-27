@@ -9,6 +9,15 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Education",
+  description: "A continuous learning journey to build a strong foundation in informatics and software engineering.",
+  alternates: {
+    canonical: "/education",
+  },
+  openGraph: {
+    title: "Education | Dezan.dev",
+    description: "A continuous learning journey to build a strong foundation in informatics and software engineering.",
+    url: "/education",
+  },
 };
 
 export default async function EducationPage() {

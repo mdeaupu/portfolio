@@ -12,6 +12,15 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Contact",
+  description: "Have an idea, project, or opportunity for collaboration? Don't hesitate to reach out for discussions and opportunities.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact | Dezan.dev",
+    description: "Have an idea, project, or opportunity for collaboration? Don't hesitate to reach out for discussions and opportunities.",
+    url: "/contact",
+  },
 };
 
 export default async function ContactPage() {
