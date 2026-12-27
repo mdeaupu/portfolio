@@ -63,11 +63,15 @@ export default async function CertificationsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
           <div className="bg-surface border border-border rounded-2xl p-6 text-center">
             <p className="text-3xl font-bold text-foreground mb-1">{stats.total}</p>
-            <p className="text-sm text-foreground-secondary">Certifications</p>
+            <p className="text-sm text-foreground-secondary">
+              {stats.total === 1 ? "Certification" : "Certifications"}
+            </p>
           </div>
           <div className="bg-surface border border-border rounded-2xl p-6 text-center">
             <p className="text-3xl font-bold text-foreground mb-1">{stats.issuers}</p>
-            <p className="text-sm text-foreground-secondary">Issuing Organizations</p>
+            <p className="text-sm text-foreground-secondary">
+              {stats.issuers === 1 ? "Issuing Organization" : "Issuing Organizations"}
+            </p>
           </div>
           <div className="bg-surface border border-border rounded-2xl p-6 text-center">
             <p className="text-3xl font-bold text-foreground mb-1">{stats.latestYear}</p>

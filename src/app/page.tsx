@@ -117,7 +117,8 @@ export default async function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: profile?.name || "Dezan",
+    name: profile?.name || "M. Dezan Audiza Putra",
+    alternateName: ["M. Dezan", "Dezan Audiza", "Dezan Putra", "Dezan", "mdeaupu"],
     jobTitle: profile?.role || "Software & AI Engineering",
     url: baseUrl,
     ...(profile?.showEmail && profile?.email ? { email: profile.email } : {}),
@@ -215,12 +216,14 @@ export default async function HomePage() {
               <div>{"{"}</div>
               <div className="pl-4">
                 <span className="text-muted-foreground">&quot;role&quot;:</span>{" "}
-                <span className="text-green-600 dark:text-green-400">&quot;{profile?.role || "Student"}&quot;</span>,
+                <span className="text-green-600 dark:text-green-400">&quot;{profile?.role || "Student"}&quot;</span>
+                {!profile?.location && !profile?.availabilityStatus ? "" : ","}
               </div>
               {profile?.location && (
                 <div className="pl-4">
                   <span className="text-muted-foreground">&quot;location&quot;:</span>{" "}
-                  <span className="text-green-600 dark:text-green-400">&quot;{profile.location}&quot;</span>,
+                  <span className="text-green-600 dark:text-green-400">&quot;{profile.location}&quot;</span>
+                  {!profile?.availabilityStatus ? "" : ","}
                 </div>
               )}
               {profile?.availabilityStatus && (
@@ -239,15 +242,21 @@ export default async function HomePage() {
       <section className="grid grid-cols-2 md:grid-cols-4 gap-6">
         <div className="text-center space-y-2">
           <div className="text-3xl md:text-4xl font-bold">{projectCount}</div>
-          <div className="text-sm text-muted-foreground">Published Projects</div>
+          <div className="text-sm text-muted-foreground">
+            {projectCount === 1 ? "Published Project" : "Published Projects"}
+          </div>
         </div>
         <div className="text-center space-y-2">
           <div className="text-3xl md:text-4xl font-bold">{certificationCount}</div>
-          <div className="text-sm text-muted-foreground">Certifications</div>
+          <div className="text-sm text-muted-foreground">
+            {certificationCount === 1 ? "Certification" : "Certifications"}
+          </div>
         </div>
         <div className="text-center space-y-2">
           <div className="text-3xl md:text-4xl font-bold">{experienceCount}</div>
-          <div className="text-sm text-muted-foreground">Experience Entries</div>
+          <div className="text-sm text-muted-foreground">
+            {experienceCount === 1 ? "Experience Entry" : "Experience Entries"}
+          </div>
         </div>
         <div className="text-center space-y-2">
           <div className="text-3xl md:text-4xl font-bold">

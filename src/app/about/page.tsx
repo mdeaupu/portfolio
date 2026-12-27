@@ -101,9 +101,9 @@ export default async function AboutPage() {
           <div className="w-2 h-2 rounded-full bg-success" />
         </div>
         <code className="block whitespace-pre-wrap">
-          {`const dezan = {\n  role: "${profile.role}",`}
-          {profile.location && `\n  location: "${profile.location}",`}
-          {profile.availabilityStatus && `\n  availability: "${profile.availabilityStatus}"`}
+          {`const dezan = {\n  role: "${profile.role}"`}
+          {profile.location && `,\n  location: "${profile.location}"`}
+          {profile.availabilityStatus && `,\n  availability: "${profile.availabilityStatus}"`}
           {`\n};`}
         </code>
       </div>
@@ -115,7 +115,7 @@ export default async function AboutPage() {
       <PageHeader
         badge={{ icon: User, label: "About Me" }}
         title="More About Me."
-        description="Get to know me better — my background, interest, skills, and what drives me in the world of technology."
+        description="Get to know me better — my background, interests, skills, and what drives me in the world of technology."
         decorativeElement={decorativeElement}
       />
 
@@ -131,7 +131,7 @@ export default async function AboutPage() {
           </div>
 
           <p className="text-foreground-secondary text-lg leading-relaxed mb-6">
-            {profile.bio}
+            I&apos;m M. Dezan Audiza Putra (mdeaupu), a software and AI engineer passionate about building meaningful digital solutions. {profile.bio}
           </p>
 
           <div className="space-y-3">

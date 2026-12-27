@@ -20,11 +20,11 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://mdeaupu.vercel.app"
   ),
   title: {
-    default: "Dezan.dev — Software & AI Engineering Portfolio",
+    default: "M. Dezan Audiza Putra (Dezan.dev) — Software & AI Engineer",
     template: "%s | Dezan.dev",
   },
   description:
-    "Software engineering portfolio of Dezan — projects, experience, education, and certifications.",
+    "Software engineering portfolio of M. Dezan Audiza Putra (mdeaupu) — projects, experience, education, and certifications.",
   alternates: {
     canonical: "/",
   },

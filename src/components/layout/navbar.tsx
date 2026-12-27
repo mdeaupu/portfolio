@@ -35,7 +35,7 @@ export function Navbar() {
         >
           <Code2 className="h-5 w-5" />
           <span className="font-mono text-sm font-bold tracking-tight">
-            {`</>`} Dezan.dev
+            Dezan.dev
           </span>
         </Link>
 

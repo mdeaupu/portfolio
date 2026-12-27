@@ -210,12 +210,12 @@ export default async function EducationPage() {
                             </h3>
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                education.isCurrent
+                                education.isCurrent || !education.endDate
                                   ? "bg-success/10 text-success border border-success/20"
                                   : "bg-surface-muted text-foreground-secondary"
                               }`}
                             >
-                              {education.isCurrent ? "Ongoing" : "Completed"}
+                              {education.isCurrent || !education.endDate ? "Ongoing" : "Completed"}
                             </span>
                           </div>
 

@@ -96,10 +96,13 @@ export function CertificationFilters({ certifications }: CertificationFiltersPro
     return counts;
   }, [certifications]);
 
+  // Show sidebar only if there are filters to show (multiple issuers or categories)
+  const showSidebar = showFilters && (issuers.length > 1 || categories.length > 0);
+
   return (
     <div className="flex flex-col lg:flex-row gap-8">
-      {/* Sidebar filters - only show if 3+ certifications */}
-      {showFilters && (
+      {/* Sidebar filters - only show if there are actual filters */}
+      {showSidebar && (
         <aside className="lg:w-64 flex-shrink-0">
           <div className="sticky top-24 space-y-6">
             {/* Sort */}
@@ -209,9 +212,14 @@ export function CertificationFilters({ certifications }: CertificationFiltersPro
 
       {/* Certifications grid */}
       <div className="flex-1">
-        {!showFilters && (
-          <div className="mb-6 flex justify-end">
+        {/* Sort control - show as horizontal bar if no sidebar */}
+        {!showSidebar && showFilters && (
+          <div className="mb-6 flex items-center gap-3">
+            <label htmlFor="sort-top" className="text-sm font-semibold text-foreground">
+              Sort By:
+            </label>
             <select
+              id="sort-top"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="px-3 py-2 rounded-lg border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
@@ -240,7 +248,7 @@ export function CertificationFilters({ certifications }: CertificationFiltersPro
                       alt={cert.name}
                       width={400}
                       height={225}
-                      className="object-cover w-full h-full"
+                      className="object-contain w-full h-full p-4 bg-surface-muted"
                     />
                   ) : (
                     <Award className="h-16 w-16 text-foreground-muted" />
