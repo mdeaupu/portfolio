@@ -1,183 +1,315 @@
-import Link from "next/link";
-import { ArrowLeft, GraduationCap, Calendar } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Metadata } from "next";
+import { GraduationCap, MapPin, Calendar, BookOpen, Award, School } from "lucide-react";
+import { PageHeader } from "@/components/features/page-header";
 import { prisma } from "@/lib/prisma";
-import { cn } from "@/lib/utils";
-import { Education } from "../../../generated/prisma/client";
-import { Container } from "@/components/layout/container";
+import Image from "next/image";
+import { formatDateRange } from "@/lib/format";
 
 export const revalidate = 3600;
 
-export default async function EducationsPage() {
-  const educations = await prisma.education.findMany({
-    orderBy: {
-      startDate: "desc",
-    },
-  });
+export const metadata: Metadata = {
+  title: "Education",
+};
 
-  if (educations.length === 0) {
-    return (
-      <main className="w-full py-10">
-        <Container>
-          <h1 className="text-3xl font-bold mb-6">Education</h1>
-          <p className="text-muted-foreground mb-6">
-            No education data available yet.
-          </p>
-          <Link
-            href="/"
-            className="text-sm font-medium hover:underline transition-colors"
-          >
-            Back to home
-          </Link>
-        </Container>
-      </main>
-    );
+export default async function EducationPage() {
+  // Parallel queries
+  const [profile, educations] = await Promise.all([
+    prisma.profile.findFirst({
+      select: { name: true, avatarUrl: true, location: true },
+    }),
+    prisma.education.findMany({
+      orderBy: [
+        { isCurrent: "desc" },
+        { sortOrder: "asc" },
+        { startDate: "desc" },
+      ],
+    }),
+  ]);
+
+  if (!profile) {
+    return <div>Profile not found</div>;
   }
 
-  return (
-    <main className="max-w-7xl mx-auto px-6 py-10 ">
-      {/* Header */}
-      <div className="flex items-center gap-2 mb-6">
-        <Link
-          href="/"
-          className="p-2 hover:bg-slate-100 rounded-full transition-colors"
-        >
-          <ArrowLeft className="h-6 w-6" />
-        </Link>
-        <span className="text-xl font-medium">mdeaupu</span>
-      </div>
+  const latestEducation = educations[0];
 
-      <h1 className="text-4xl font-bold mb-10">All Education</h1>
+  // Collect all unique achievements and coursework
+  const allAchievements = new Set<string>();
+  const allCoursework = new Set<string>();
+  educations.forEach((edu) => {
+    edu.achievements.forEach((a: string) => allAchievements.add(a));
+    edu.coursework.forEach((c: string) => allCoursework.add(c));
+  });
 
-      {/* Timeline Container */}
+  // Decorative illustration
+  const decorativeElement = (
+    <div className="flex items-center gap-4 opacity-90">
       <div className="relative">
-        {/* Vertical Line Gradient */}
-        <div className="absolute left-4 md:left-1/2 transform md:-translate-x-1/2 h-full w-px bg-linear-to-b from-primary/50 via-border to-transparent" />
+        <GraduationCap className="h-24 w-24 text-foreground-muted" strokeWidth={1.5} />
+      </div>
+      <div className="relative">
+        <BookOpen className="h-20 w-20 text-foreground-muted" strokeWidth={1.5} />
+      </div>
+      <div className="relative">
+        <School className="h-16 w-16 text-foreground-muted" strokeWidth={1.5} />
+      </div>
+    </div>
+  );
 
-        <div className="space-y-16">
-          {educations.map((edu, index) => {
-            const isEven = index % 2 === 0;
+  return (
+    <div className="container mx-auto px-6 py-12 max-w-7xl">
+      <PageHeader
+        badge={{ icon: GraduationCap, label: "Education" }}
+        title="My Education Journey."
+        description="A continuous learning journey to build a strong foundation in informatics and software engineering."
+        decorativeElement={decorativeElement}
+      />
 
-            return (
-              <div
-                key={edu.id}
-                className="relative flex flex-col md:flex-row items-start md:items-center justify-between w-full"
-              >
-                {/* Left Side (Desktop Only) */}
-                <div className="hidden md:flex w-[45%] justify-end pr-12">
-                  {!isEven && <EducationCard edu={edu} align="right" />}
-                </div>
-
-                {/* Central Icon: Ukuran disamakan dengan Experience agar konsisten */}
-                <div className="relative z-10 flex items-center justify-center w-9 md:w-[10%]">
-                  <div className="h-9 w-9 rounded-full bg-background border-2 border-primary flex items-center justify-center shadow-sm">
-                    <GraduationCap className="h-4 w-4 text-primary" />
-                  </div>
-                </div>
-
-                {/* Right Side / Mobile Content */}
-                <div className="w-full md:w-[45%] pl-12 md:pl-12">
-                  {isEven ? (
-                    <EducationCard edu={edu} align="left" />
+      {educations.length === 0 ? (
+        // Empty state
+        <div className="text-center py-16">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-surface-muted mb-6">
+            <GraduationCap className="h-10 w-10 text-foreground-muted" />
+          </div>
+          <h2 className="text-2xl font-bold text-foreground mb-3">
+            No Education Records Yet
+          </h2>
+          <p className="text-foreground-secondary mb-8 max-w-md mx-auto">
+            Education history will appear here once added.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+            {/* Sidebar - Academic Focus */}
+            <aside className="lg:col-span-4">
+              <div className="sticky top-24 bg-surface border border-border rounded-2xl p-6">
+                {/* Avatar */}
+                <div className="flex justify-center mb-6">
+                  {profile.avatarUrl ? (
+                    <Image
+                      src={profile.avatarUrl}
+                      alt={profile.name}
+                      width={120}
+                      height={120}
+                      className="rounded-lg pixel-art"
+                    />
                   ) : (
-                    <div className="md:hidden">
-                      <EducationCard edu={edu} align="left" />
+                    <div className="w-32 h-32 rounded-full bg-accent-soft flex items-center justify-center text-3xl font-bold text-accent">
+                      {profile.name.charAt(0)}
                     </div>
                   )}
                 </div>
+
+                {/* Academic Focus */}
+                <h3 className="text-lg font-bold text-foreground mb-4">
+                  Academic Focus
+                </h3>
+
+                {latestEducation && (
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <GraduationCap className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium text-foreground">
+                          {latestEducation.degree}
+                        </p>
+                        <p className="text-sm text-foreground-secondary">
+                          {latestEducation.fieldOfStudy}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <School className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-foreground-secondary">
+                        {latestEducation.institution}
+                      </p>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Calendar className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-foreground-secondary">
+                        {formatDateRange(
+                          latestEducation.startDate,
+                          latestEducation.endDate,
+                          latestEducation.isCurrent
+                        )}
+                      </p>
+                    </div>
+
+                    {latestEducation.location && (
+                      <div className="flex items-start gap-3">
+                        <MapPin className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
+                        <p className="text-sm text-foreground-secondary">
+                          {latestEducation.location}
+                        </p>
+                      </div>
+                    )}
+
+                    {latestEducation.gpa && (
+                      <div className="pt-3 border-t border-border">
+                        <p className="text-xs text-foreground-muted mb-1">Current GPA</p>
+                        <p className="text-2xl font-bold text-foreground">
+                          {latestEducation.gpa}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            );
-          })}
-          <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between w-full h-8">
-            <div className="hidden md:flex w-[45%]" />
-            <div className="relative z-10 flex items-center justify-center w-9 md:w-[10%]">
-              {/* Titik kecil sebagai penutup yang halus */}
-              <div className="h-1.5 w-1.5 rounded-full bg-border/50" />
-            </div>
-            <div className="w-full md:w-[45%]" />
+            </aside>
+
+            {/* Main content - Education History */}
+            <main className="lg:col-span-8">
+              <div className="mb-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <BookOpen className="h-6 w-6 text-accent" />
+                  <h2 className="text-2xl font-bold text-foreground">Education History</h2>
+                </div>
+                <p className="text-foreground-secondary">
+                  A record of my formal education and academic journey.
+                </p>
+              </div>
+
+              {/* Timeline */}
+              <div className="space-y-8">
+                {educations.map((education, index: number) => (
+                  <div key={education.id} className="relative">
+                    {/* Timeline line */}
+                    {index < educations.length - 1 && (
+                      <div className="absolute left-6 top-16 w-0.5 h-full bg-border" />
+                    )}
+
+                    <div className="flex gap-6">
+                      {/* Date badge + icon */}
+                      <div className="flex flex-col items-center gap-2 flex-shrink-0">
+                        <div className="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-medium whitespace-nowrap">
+                          {formatDateRange(education.startDate, education.endDate, education.isCurrent)}
+                        </div>
+                        <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center z-10">
+                          <GraduationCap className="h-5 w-5" />
+                        </div>
+                      </div>
+
+                      {/* Content card */}
+                      <div className="flex-1 bg-surface rounded-2xl border border-border p-6">
+                        {/* Header */}
+                        <div className="mb-4">
+                          <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                            <h3 className="text-xl font-bold text-foreground">
+                              {education.degree}
+                            </h3>
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                education.isCurrent
+                                  ? "bg-success/10 text-success border border-success/20"
+                                  : "bg-surface-muted text-foreground-secondary"
+                              }`}
+                            >
+                              {education.isCurrent ? "Ongoing" : "Completed"}
+                            </span>
+                          </div>
+
+                          <p className="text-lg font-medium text-foreground-secondary mb-2">
+                            {education.institution}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-3 text-sm text-foreground-secondary">
+                            <span>{education.fieldOfStudy}</span>
+                            {education.location && (
+                              <>
+                                <span className="text-foreground-muted">•</span>
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin className="h-3 w-3" />
+                                  {education.location}
+                                </span>
+                              </>
+                            )}
+                            {education.gpa && (
+                              <>
+                                <span className="text-foreground-muted">•</span>
+                                <span className="font-medium">GPA: {education.gpa}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Description */}
+                        {education.description && (
+                          <p className="text-foreground-secondary mb-4">
+                            {education.description}
+                          </p>
+                        )}
+
+                        {/* Coursework chips */}
+                        {education.coursework.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {education.coursework.map((course, i) => (
+                              <span
+                                key={i}
+                                className="px-3 py-1 rounded-full bg-surface-muted text-foreground-secondary text-xs font-medium"
+                              >
+                                {course}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </main>
           </div>
-        </div>
-      </div>
-    </main>
-  );
-}
 
-// Komponen Kecil untuk Kotak Putih (Card)
-function EducationCard({
-  edu,
-  align,
-}: {
-  edu: Education;
-  align: "left" | "right";
-}) {
-  const startYear = edu.startDate.getFullYear();
-  const endYear = edu.endDate ? edu.endDate.getFullYear() : "Present";
+          {/* Bottom cards - Achievements and Coursework */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Academic Achievements - only show if not empty */}
+            {allAchievements.size > 0 && (
+              <div className="bg-surface border border-border rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <Award className="h-6 w-6 text-accent" />
+                  <h3 className="text-xl font-bold text-foreground">Academic Achievements</h3>
+                </div>
+                <p className="text-sm text-foreground-secondary mb-4">
+                  Some notable academic accomplishments.
+                </p>
+                <ul className="space-y-2">
+                  {Array.from(allAchievements).map((achievement, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-foreground-secondary">
+                      <span className="text-success flex-shrink-0">✓</span>
+                      <span>{achievement}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-  return (
-    <div
-      className={cn(
-        // Menambahkan 'w-full max-w-sm' agar ukuran di desktop sama terbatasnya seperti di mobile
-        "relative p-6 rounded-3xl bg-card/50 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-xl shadow-2xs hover:shadow-primary/5 w-full max-w-sm",
-        // Mengatur margin auto agar kartu tetap menempel ke arah timeline (kanan atau kiri)
-        align === "right" ? "md:text-right md:ml-auto" : "text-left md:mr-auto",
+            {/* Relevant Coursework - only show if not empty */}
+            {allCoursework.size > 0 && (
+              <div className="bg-surface border border-border rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <BookOpen className="h-6 w-6 text-accent" />
+                  <h3 className="text-xl font-bold text-foreground">Relevant Coursework</h3>
+                </div>
+                <p className="text-sm text-foreground-secondary mb-4">
+                  Key courses that support my skills and project experience.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {Array.from(allCoursework).map((course: string, i: number) => (
+                    <span
+                      key={i}
+                      className="px-3 py-2 rounded-lg bg-accent-soft border border-accent/20 text-foreground text-sm font-medium"
+                    >
+                      {course}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       )}
-    >
-      {/* Date Badge */}
-      <div
-        className={cn(
-          "flex items-center gap-1.5 text-xs font-bold text-primary mb-4 tracking-widest uppercase",
-          align === "right" ? "md:justify-end" : "justify-start",
-        )}
-      >
-        <Calendar className="h-3 w-3" />
-        <span>
-          {startYear} — {endYear}
-        </span>
-      </div>
-
-      <div
-        className={cn(
-          "flex items-start gap-4 mb-4",
-          align === "right" ? "md:flex-row-reverse" : "flex-row",
-        )}
-      >
-        <Avatar className="h-14 w-14 rounded-2xl border-2 border-background shadow-sm shrink-0">
-          {edu.imageUrl && (
-            <AvatarImage src={edu.imageUrl} className="object-cover" />
-          )}
-          <AvatarFallback className="bg-primary/5 text-primary text-sm font-bold">
-            {edu.institution.substring(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-
-        <div className="space-y-1">
-          <h3 className="font-bold text-xl text-foreground leading-none group-hover:text-primary transition-colors">
-            {edu.institution}
-          </h3>
-          <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            {edu.degree}
-          </p>
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <p className="text-foreground/80 font-semibold text-base leading-relaxed">
-          {edu.fieldOfStudy}
-        </p>
-        {edu.description && (
-          <p className="text-sm text-muted-foreground leading-relaxed font-normal">
-            {edu.description}
-          </p>
-        )}
-      </div>
-
-      {/* Accent Decoration */}
-      <div
-        className={cn(
-          "absolute top-6 bottom-6 w-1 bg-primary/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity",
-          align === "right" ? "-right-px" : "-left-px",
-        )}
-      />
     </div>
   );
 }
