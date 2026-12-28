@@ -13,7 +13,6 @@ import {
   Star,
   GitFork,
   Code2,
-  FolderGit2,
   Target,
   Lightbulb,
   CheckCircle2,
@@ -26,12 +25,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ProjectGallery } from "@/components/features/project-gallery";
 import { ProjectCard } from "@/components/features/project-card";
+import { ProjectVisualFallback } from "@/components/features/project-visual-fallback";
 import {
   sanitizeExternalUrl,
   formatDateRange,
   formatProjectCategory,
   formatProjectStatus,
 } from "@/lib/format";
+import { getDisplaySummary, normalizeLanguage } from "@/lib/project-display";
 
 export const revalidate = 3600;
 
@@ -67,16 +68,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
+  const displaySummary = getDisplaySummary(project);
+  const metaDescription = displaySummary ?? project.subtitle ?? undefined;
 
   return {
     title: project.title,
-    description: project.description,
+    description: metaDescription,
     alternates: {
       canonical: `/projects/${project.slug}`,
     },
     openGraph: {
       title: `${project.title} | Dezan.dev`,
-      description: project.description,
+      description: metaDescription,
       url: `/projects/${project.slug}`,
       images: project.imageUrl ? [project.imageUrl] : [],
     },
@@ -90,6 +93,7 @@ export default async function ProjectDetailPage({
 }) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
+  const displaySummary = getDisplaySummary(project);
 
   // Related projects
   const relatedProjects = await prisma.project.findMany({
@@ -114,22 +118,17 @@ export default async function ProjectDetailPage({
       category: true,
       status: true,
       isFeatured: true,
+      githubDescription: true,
+      githubPrimaryLanguage: true,
+      githubStars: true,
+      githubForks: true,
+      githubFullName: true,
     },
   });
 
   const safeDemoUrl = sanitizeExternalUrl(project.demoUrl);
   const safeRepoUrl = sanitizeExternalUrl(project.repoUrl);
   const safeDocUrl = sanitizeExternalUrl(project.documentationUrl);
-
-  // Get monogram for fallback
-  const getMonogram = (text: string) => {
-    return text
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-12">
@@ -170,7 +169,9 @@ export default async function ProjectDetailPage({
             )}
           </div>
 
-          <p className="text-lg leading-relaxed">{project.description}</p>
+          {displaySummary && (
+            <p className="text-lg leading-relaxed">{displaySummary}</p>
+          )}
 
           {(project.startDate || project.endDate) && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -224,12 +225,16 @@ export default async function ProjectDetailPage({
               priority
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50">
-              <FolderGit2 className="h-16 w-16 text-muted-foreground/40 mb-3" />
-              <div className="text-3xl font-bold text-muted-foreground/60 tracking-tight">
-                {getMonogram(project.title)}
-              </div>
-            </div>
+            <ProjectVisualFallback
+              slug={project.slug}
+              category={project.category}
+              githubPrimaryLanguage={project.githubPrimaryLanguage}
+              githubStars={project.githubStars}
+              githubForks={project.githubForks}
+              summary={displaySummary}
+              repoName={project.githubFullName}
+              variant="detail"
+            />
           )}
         </div>
       </section>
@@ -397,7 +402,9 @@ export default async function ProjectDetailPage({
                   <Code2 className="h-4 w-4" />
                   Language
                 </div>
-                <div className="text-lg font-semibold">{project.githubPrimaryLanguage}</div>
+                <div className="text-lg font-semibold">
+                  {normalizeLanguage(project.githubPrimaryLanguage)}
+                </div>
               </div>
             )}
             {project.githubPushedAt && (
@@ -450,6 +457,12 @@ export default async function ProjectDetailPage({
                 techStack={relatedProject.techStack}
                 isFeatured={relatedProject.isFeatured}
                 status={relatedProject.status}
+                category={relatedProject.category}
+                githubDescription={relatedProject.githubDescription}
+                githubPrimaryLanguage={relatedProject.githubPrimaryLanguage}
+                githubStars={relatedProject.githubStars}
+                githubForks={relatedProject.githubForks}
+                githubFullName={relatedProject.githubFullName}
               />
             ))}
           </div>

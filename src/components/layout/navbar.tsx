@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Code2, Menu, X, ArrowUpRight } from "lucide-react";
+import { Code2, Menu, X, ArrowUpRight, Terminal } from "lucide-react";
 import { useState } from "react";
 import { ThemeToggle } from "./theme-toggle";
+import { COMMAND_SHELL_OPEN_EVENT } from "@/components/features/command-shell";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -23,6 +24,15 @@ export function Navbar() {
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
+  };
+
+  const openCommandShell = (trigger?: HTMLElement) => {
+    setIsOpen(false);
+    window.dispatchEvent(
+      new CustomEvent(COMMAND_SHELL_OPEN_EVENT, {
+        detail: { trigger: trigger ?? null },
+      })
+    );
   };
 
   return (
@@ -55,6 +65,18 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <button
+            type="button"
+            onClick={(event) => openCommandShell(event.currentTarget)}
+            title="Command palette (Ctrl+K)"
+            aria-label="Open command shell"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-foreground-secondary transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+          >
+            <Terminal className="h-4 w-4" aria-hidden="true" />
+            <kbd className="hidden xl:inline-flex items-center rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground-muted">
+              Ctrl K
+            </kbd>
+          </button>
           <ThemeToggle />
           <Link
             href="/contact"
@@ -64,7 +86,16 @@ export function Navbar() {
           </Link>
         </div>
 
-        <div className="lg:hidden">
+        <div className="lg:hidden flex items-center gap-1">
+          <button
+            type="button"
+            onClick={(event) => openCommandShell(event.currentTarget)}
+            title="Command palette (Ctrl+K)"
+            aria-label="Open command shell"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground-secondary transition-colors hover:bg-accent-soft hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+          >
+            <Terminal className="h-5 w-5" aria-hidden="true" />
+          </button>
           <button
             type="button"
             className="inline-flex items-center justify-center rounded-lg p-2 text-foreground hover:bg-accent-soft transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"

@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { Metadata } from "next";
 import { FolderKanban } from "lucide-react";
-import { ProjectFilters } from "@/components/features/project-filters";
+import { ProjectsExplorer } from "@/components/features/projects-explorer";
 import { CTABanner } from "@/components/features/cta-banner";
+import { normalizeLanguage } from "@/lib/project-display";
 
 export const revalidate = 3600;
 
@@ -39,6 +40,11 @@ export default async function ProjectsPage() {
         category: true,
         status: true,
         isFeatured: true,
+        githubDescription: true,
+        githubPrimaryLanguage: true,
+        githubStars: true,
+        githubForks: true,
+        githubFullName: true,
       },
     }),
     prisma.syncLog.findFirst({
@@ -70,9 +76,9 @@ export default async function ProjectsPage() {
   );
   const languageCounts: Record<string, number> = {};
   publishedProjects.forEach((p) => {
-    if (p.githubPrimaryLanguage) {
-      languageCounts[p.githubPrimaryLanguage] =
-        (languageCounts[p.githubPrimaryLanguage] || 0) + 1;
+    const language = normalizeLanguage(p.githubPrimaryLanguage);
+    if (language) {
+      languageCounts[language] = (languageCounts[language] || 0) + 1;
     }
   });
   const topLanguages = Object.entries(languageCounts)
@@ -111,7 +117,7 @@ export default async function ProjectsPage() {
 
       {/* Projects with Filters */}
       {projects.length > 0 ? (
-        <ProjectFilters projects={projects} githubStats={githubStats} />
+        <ProjectsExplorer projects={projects} githubStats={githubStats} />
       ) : (
         <div className="text-center py-16 border rounded-2xl bg-muted/30">
           <FolderKanban className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />

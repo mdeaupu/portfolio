@@ -434,6 +434,27 @@
   50% { box-shadow: 0 0 0 6px rgba(79, 163, 118, 0); }
 }
 
+@keyframes avatar-bubble-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shell-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shell-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes terminal-line-enter {
   from {
     opacity: 0;

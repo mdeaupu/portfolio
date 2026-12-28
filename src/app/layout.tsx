@@ -1,9 +1,40 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import {
+  CommandShell,
+  type ShellProject,
+} from "@/components/features/command-shell";
+import { prisma } from "@/lib/prisma";
+
+const getShellProjects = unstable_cache(
+  async (): Promise<ShellProject[]> => {
+    try {
+      return await prisma.project.findMany({
+        where: { isPublished: true },
+        orderBy: [
+          { isFeatured: "desc" },
+          { sortOrder: "asc" },
+          { createdAt: "desc" },
+        ],
+        select: {
+          slug: true,
+          title: true,
+          githubPrimaryLanguage: true,
+          category: true,
+        },
+      });
+    } catch {
+      return [];
+    }
+  },
+  ["command-shell-published-projects"],
+  { revalidate: 3600 }
+);
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -44,11 +75,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const shellProjects = await getShellProjects();
+
   return (
     <html
       lang="en"
@@ -68,6 +101,7 @@ export default function RootLayout({
             <main id="main-content" className="flex-1 w-full">{children}</main>
             <Footer />
           </div>
+          <CommandShell projects={shellProjects} />
         </ThemeProvider>
       </body>
     </html>

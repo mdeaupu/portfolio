@@ -4,6 +4,7 @@ import { FaGithub } from "react-icons/fa";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatMonthYear } from "@/lib/format";
+import { normalizeLanguage } from "@/lib/project-display";
 
 interface GithubSummaryProps {
   variant: "horizontal" | "card";
@@ -24,6 +25,14 @@ export function GithubSummary({
   lastSyncedAt,
   githubUrl = "https://github.com/mdeaupu",
 }: GithubSummaryProps) {
+  const displayLanguages = Array.from(
+    new Set(
+      topLanguages
+        .map((language) => normalizeLanguage(language))
+        .filter((language): language is string => Boolean(language))
+    )
+  );
+
   if (variant === "horizontal") {
     return (
       <div className="rounded-xl border bg-card p-6 md:p-8 card-elevated">
@@ -65,7 +74,7 @@ export function GithubSummary({
           </div>
           <div className="readout-strip">
             <div className="text-sm font-medium line-clamp-2">
-              {topLanguages.slice(0, 2).join(", ") || "N/A"}
+              {displayLanguages.slice(0, 2).join(", ") || "N/A"}
             </div>
             <div className="text-sm text-foreground-secondary">Top Languages</div>
           </div>
@@ -118,10 +127,10 @@ export function GithubSummary({
         </div>
       </div>
 
-      {topLanguages.length > 0 && (
+      {displayLanguages.length > 0 && (
         <div className="mb-4">
           <div className="flex flex-wrap gap-1.5">
-            {topLanguages.slice(0, 3).map((lang) => (
+            {displayLanguages.slice(0, 3).map((lang) => (
               <Badge key={lang} variant="secondary" className="text-xs">
                 {lang}
               </Badge>

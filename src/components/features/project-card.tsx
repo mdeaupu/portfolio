@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { FolderGit2 } from "lucide-react";
+import { ProjectVisualFallback } from "./project-visual-fallback";
 import { formatProjectStatus } from "@/lib/format";
+import { getDisplaySummary } from "@/lib/project-display";
 
 interface ProjectCardProps {
   slug: string;
@@ -16,7 +17,12 @@ interface ProjectCardProps {
   techStack: string[];
   isFeatured?: boolean;
   status?: string;
-  category?: string;
+  category?: string | null;
+  githubDescription?: string | null;
+  githubPrimaryLanguage?: string | null;
+  githubStars?: number | null;
+  githubForks?: number | null;
+  githubFullName?: string | null;
 }
 
 export function ProjectCard({
@@ -28,7 +34,15 @@ export function ProjectCard({
   techStack,
   isFeatured,
   status,
+  category,
+  githubDescription,
+  githubPrimaryLanguage,
+  githubStars,
+  githubForks,
+  githubFullName,
 }: ProjectCardProps) {
+  const displaySummary = getDisplaySummary({ description, githubDescription });
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const rect = el.getBoundingClientRect();
@@ -38,19 +52,10 @@ export function ProjectCard({
     el.style.setProperty("--mouse-y", `${(y / rect.height) * 100}%`);
   };
 
-  const getMonogram = (text: string) => {
-    return text
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   return (
     <Link href={`/projects/${slug}`} className="group block h-full">
       <Card
-        className="spotlight-card h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 hover:border-accent/20"
+        className="spotlight-card h-full transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/20 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         onPointerMove={handlePointerMove}
       >
         {/* Thumbnail */}
@@ -63,12 +68,15 @@ export function ProjectCard({
               className="object-contain p-4 transition-transform duration-500 image-zoom"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50">
-              <FolderGit2 className="h-12 w-12 text-muted-foreground/40 mb-2" />
-              <div className="text-2xl font-bold text-muted-foreground/60 tracking-tight">
-                {getMonogram(title)}
-              </div>
-            </div>
+            <ProjectVisualFallback
+              slug={slug}
+              category={category}
+              githubPrimaryLanguage={githubPrimaryLanguage}
+              githubStars={githubStars}
+              githubForks={githubForks}
+              summary={displaySummary}
+              repoName={githubFullName}
+            />
           )}
         </div>
 
@@ -95,11 +103,13 @@ export function ProjectCard({
           )}
         </CardHeader>
 
-        <CardContent className="pb-3">
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {description}
-          </p>
-        </CardContent>
+        {displaySummary && (
+          <CardContent className="pb-3">
+            <p className="text-sm text-muted-foreground line-clamp-2">
+              {displaySummary}
+            </p>
+          </CardContent>
+        )}
 
         <CardFooter>
           <div className="flex flex-wrap gap-1.5">

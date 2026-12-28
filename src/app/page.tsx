@@ -9,6 +9,7 @@ import { GithubSummary } from "@/components/features/github-summary";
 import { CTABanner } from "@/components/features/cta-banner";
 import { AvatarFrame } from "@/components/ui/avatar-frame";
 import { sanitizeExternalUrl, formatDateRange } from "@/lib/format";
+import { normalizeLanguage } from "@/lib/project-display";
 
 export const revalidate = 3600;
 
@@ -86,8 +87,9 @@ export default async function HomePage() {
   const totalForks = publishedProjects.reduce((sum, p) => sum + (p.githubForks || 0), 0);
   const languageCounts: Record<string, number> = {};
   publishedProjects.forEach((p) => {
-    if (p.githubPrimaryLanguage) {
-      languageCounts[p.githubPrimaryLanguage] = (languageCounts[p.githubPrimaryLanguage] || 0) + 1;
+    const language = normalizeLanguage(p.githubPrimaryLanguage);
+    if (language) {
+      languageCounts[language] = (languageCounts[language] || 0) + 1;
     }
   });
   const topLanguages = Object.entries(languageCounts)
@@ -214,6 +216,7 @@ export default async function HomePage() {
                     alt={profile.name}
                     size="md"
                     showStatus
+                    interactive
                   />
                 </div>
               )}
@@ -417,6 +420,12 @@ export default async function HomePage() {
                 techStack={project.techStack}
                 isFeatured={project.isFeatured}
                 status={project.status}
+                category={project.category}
+                githubDescription={project.githubDescription}
+                githubPrimaryLanguage={project.githubPrimaryLanguage}
+                githubStars={project.githubStars}
+                githubForks={project.githubForks}
+                githubFullName={project.githubFullName}
               />
             ))}
           </div>
