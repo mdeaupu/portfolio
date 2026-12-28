@@ -27,13 +27,25 @@ interface GitHubRepoPayload {
   pushed_at: string | null;
 }
 
+type ProjectCategoryValue =
+  | "WEB_DEVELOPMENT"
+  | "BACKEND"
+  | "FULL_STACK"
+  | "AI_ML"
+  | "ACADEMIC"
+  | "OPEN_SOURCE"
+  | "OTHER";
+
 interface ExistingProject {
   id: string;
   slug: string;
   repoUrl: string | null;
-  githubRepoId: string | null;
+  demoUrl: string | null;
+  category: ProjectCategoryValue;
+  isFeatured: boolean;
   isPublished: boolean;
   syncFromGithub: boolean;
+  githubRepoId: string | null;
   githubFullName: string | null;
   githubDescription: string | null;
   githubStars: number;
@@ -43,19 +55,67 @@ interface ExistingProject {
   githubPushedAt: Date | null;
 }
 
+interface DesiredProjectFields {
+  syncFromGithub: true;
+  githubRepoId: string;
+  githubFullName: string;
+  githubDescription: string | null;
+  githubStars: number;
+  githubForks: number;
+  githubPrimaryLanguage: string | null;
+  githubTopics: string[];
+  githubPushedAt: Date | null;
+  isPublished: boolean;
+  isFeatured: boolean;
+  category: ProjectCategoryValue;
+  demoUrl: string | null;
+}
+
+const CATEGORY_TOPIC_RULES: ReadonlyArray<{
+  category: ProjectCategoryValue;
+  topics: readonly string[];
+}> = [
+  { category: "FULL_STACK", topics: ["fullstack", "full-stack"] },
+  {
+    category: "WEB_DEVELOPMENT",
+    topics: ["web", "web-development", "frontend", "front-end"],
+  },
+  { category: "OPEN_SOURCE", topics: ["opensource", "open-source"] },
+  { category: "BACKEND", topics: ["backend", "back-end"] },
+  {
+    category: "AI_ML",
+    topics: ["ai", "ai-ml", "machine-learning", "ml"],
+  },
+  { category: "ACADEMIC", topics: ["academic", "academia", "research"] },
+  { category: "OTHER", topics: ["other"] },
+];
+
+function normalizeTopicList(topics: string[] | null | undefined): string[] {
+  return [...(topics ?? [])]
+    .map((repoTopic) => repoTopic.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function normalizeTopics(topics: string[] | null | undefined): string {
+  return JSON.stringify(normalizeTopicList(topics).sort());
+}
+
+function mapCategoryFromTopics(
+  normalizedTopics: string[],
+): ProjectCategoryValue | null {
+  const topicSet = new Set(normalizedTopics);
+  for (const rule of CATEGORY_TOPIC_RULES) {
+    if (rule.topics.some((ruleTopic) => topicSet.has(ruleTopic))) {
+      return rule.category;
+    }
+  }
+  return null;
+}
+
 function normalizeText(value: string | null | undefined): string | null {
   if (value == null) return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
-}
-
-function normalizeTopics(topics: string[] | null | undefined): string {
-  return JSON.stringify(
-    [...(topics ?? [])]
-      .map((topic) => topic.trim().toLowerCase())
-      .filter(Boolean)
-      .sort(),
-  );
 }
 
 function normalizeTimestamp(value: Date | string | null | undefined): number | null {
@@ -65,23 +125,70 @@ function normalizeTimestamp(value: Date | string | null | undefined): number | n
   return Number.isNaN(time) ? null : time;
 }
 
+function buildDesiredFields(
+  repo: GitHubRepoPayload,
+  normalizedTopics: string[],
+  portfolioTopic: string,
+  existing?: ExistingProject,
+): DesiredProjectFields {
+  const eligibleForPublish = normalizedTopics.includes(portfolioTopic);
+  const mappedCategory = mapCategoryFromTopics(normalizedTopics);
+  const isManual = existing ? !existing.syncFromGithub : false;
+
+  let isPublished: boolean;
+  if (!existing) {
+    isPublished = true;
+  } else if (eligibleForPublish) {
+    isPublished = true;
+  } else if (existing.syncFromGithub) {
+    isPublished = false;
+  } else {
+    isPublished = existing.isPublished;
+  }
+
+  return {
+    syncFromGithub: true,
+    githubRepoId: String(repo.id),
+    githubFullName: repo.full_name,
+    githubDescription: repo.description,
+    githubStars: repo.stargazers_count,
+    githubForks: repo.forks_count,
+    githubPrimaryLanguage: repo.language,
+    githubTopics: normalizedTopics,
+    githubPushedAt: repo.pushed_at ? new Date(repo.pushed_at) : null,
+    isPublished,
+    isFeatured: isManual
+      ? existing!.isFeatured
+      : normalizedTopics.includes("featured"),
+    category: mappedCategory ?? existing?.category ?? "OPEN_SOURCE",
+    demoUrl: toHttpUrl(repo.homepage),
+  };
+}
+
 function hasRepoChanges(
   existing: ExistingProject,
-  repo: GitHubRepoPayload,
+  desired: DesiredProjectFields,
 ): boolean {
   return (
-    existing.syncFromGithub !== true ||
-    normalizeText(existing.githubRepoId) !== normalizeText(String(repo.id)) ||
-    normalizeText(existing.githubFullName) !== normalizeText(repo.full_name) ||
+    existing.syncFromGithub !== desired.syncFromGithub ||
+    normalizeText(existing.githubRepoId) !==
+      normalizeText(desired.githubRepoId) ||
+    normalizeText(existing.githubFullName) !==
+      normalizeText(desired.githubFullName) ||
     normalizeText(existing.githubDescription) !==
-      normalizeText(repo.description) ||
-    existing.githubStars !== repo.stargazers_count ||
-    existing.githubForks !== repo.forks_count ||
+      normalizeText(desired.githubDescription) ||
+    existing.githubStars !== desired.githubStars ||
+    existing.githubForks !== desired.githubForks ||
     normalizeText(existing.githubPrimaryLanguage) !==
-      normalizeText(repo.language) ||
-    normalizeTopics(existing.githubTopics) !== normalizeTopics(repo.topics) ||
+      normalizeText(desired.githubPrimaryLanguage) ||
+    normalizeTopics(existing.githubTopics) !==
+      normalizeTopics(desired.githubTopics) ||
     normalizeTimestamp(existing.githubPushedAt) !==
-      normalizeTimestamp(repo.pushed_at)
+      normalizeTimestamp(desired.githubPushedAt) ||
+    existing.isPublished !== desired.isPublished ||
+    existing.isFeatured !== desired.isFeatured ||
+    existing.category !== desired.category ||
+    normalizeText(existing.demoUrl) !== normalizeText(desired.demoUrl)
   );
 }
 
@@ -163,12 +270,14 @@ export async function POST(request: Request): Promise<Response> {
   let reposFetched = 0;
   let reposCreated = 0;
   let reposUpdated = 0;
+  let reposUnpublished = 0;
   let reposUnchanged = 0;
   let reposSkipped = 0;
   const slugsToRevalidate: string[] = [];
 
   try {
     const repos: GitHubRepoPayload[] = [];
+    let reposFetchComplete = false;
     for (let page = 1; page <= MAX_PAGES; page += 1) {
       const url = `${GITHUB_API_BASE}/users/${encodeURIComponent(username)}/repos?type=owner&sort=updated&per_page=${PER_PAGE}&page=${page}`;
       const res = await fetch(url, { headers, cache: "no-store" });
@@ -179,18 +288,25 @@ export async function POST(request: Request): Promise<Response> {
       }
       const data = (await res.json()) as GitHubRepoPayload[];
       repos.push(...data);
-      if (data.length < PER_PAGE) break;
+      if (data.length < PER_PAGE) {
+        reposFetchComplete = true;
+        break;
+      }
     }
     reposFetched = repos.length;
+    const canAutoUnpublish = reposFetchComplete && reposFetched > 0;
 
     const existingProjects: ExistingProject[] = await prisma.project.findMany({
       select: {
         id: true,
         slug: true,
         repoUrl: true,
-        githubRepoId: true,
+        demoUrl: true,
+        category: true,
+        isFeatured: true,
         isPublished: true,
         syncFromGithub: true,
+        githubRepoId: true,
         githubFullName: true,
         githubDescription: true,
         githubStars: true,
@@ -214,6 +330,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const takenSlugs = new Set(existingProjects.map((project) => project.slug));
+    const processedProjectIds = new Set<string>();
 
     for (const repo of repos) {
       if (repo.fork || repo.private) {
@@ -225,9 +342,33 @@ export async function POST(request: Request): Promise<Response> {
       const matched =
         byGithubRepoId.get(String(repo.id)) ??
         (normalizedUrl ? byRepoUrl.get(normalizedUrl) : undefined);
+      const repoTopics = normalizeTopicList(repo.topics);
 
       if (matched) {
-        if (!force && !hasRepoChanges(matched, repo)) {
+        processedProjectIds.add(matched.id);
+        const desired = buildDesiredFields(
+          repo,
+          repoTopics,
+          topic,
+          matched,
+        );
+        if (
+          !canAutoUnpublish &&
+          matched.isPublished &&
+          !desired.isPublished
+        ) {
+          desired.isPublished = true;
+        }
+        const willUnpublish =
+          matched.syncFromGithub &&
+          matched.isPublished &&
+          !desired.isPublished;
+        const metadataChanges = hasRepoChanges(matched, {
+          ...desired,
+          isPublished: matched.isPublished,
+        });
+
+        if (!force && !hasRepoChanges(matched, desired)) {
           reposUnchanged += 1;
           continue;
         }
@@ -235,20 +376,21 @@ export async function POST(request: Request): Promise<Response> {
         await prisma.project.update({
           where: { id: matched.id },
           data: {
-            syncFromGithub: true,
-            githubRepoId: String(repo.id),
-            githubFullName: repo.full_name,
-            githubDescription: repo.description,
-            githubStars: repo.stargazers_count,
-            githubForks: repo.forks_count,
-            githubPrimaryLanguage: repo.language,
-            githubTopics: repo.topics ?? [],
-            githubPushedAt: repo.pushed_at ? new Date(repo.pushed_at) : null,
+            ...desired,
             githubSyncedAt: new Date(),
           },
         });
-        reposUpdated += 1;
-        if (matched.isPublished) {
+
+        if (willUnpublish) {
+          reposUnpublished += 1;
+          if (force || metadataChanges) {
+            reposUpdated += 1;
+          }
+        } else {
+          reposUpdated += 1;
+        }
+
+        if (matched.isPublished || desired.isPublished) {
           slugsToRevalidate.push(matched.slug);
         }
         continue;
@@ -259,9 +401,6 @@ export async function POST(request: Request): Promise<Response> {
         continue;
       }
 
-      const repoTopics = (repo.topics ?? []).map((repoTopic) =>
-        repoTopic.toLowerCase(),
-      );
       if (!repoTopics.includes(topic)) {
         reposSkipped += 1;
         continue;
@@ -273,34 +412,55 @@ export async function POST(request: Request): Promise<Response> {
         : baseSlug;
       takenSlugs.add(slug);
 
+      const desired = buildDesiredFields(repo, repoTopics, topic);
       await prisma.project.create({
         data: {
           slug,
           title: repo.name,
           description: repo.description?.trim() || "Draft imported from GitHub.",
           repoUrl: repo.html_url,
-          demoUrl: toHttpUrl(repo.homepage),
           techStack: repo.language ? [repo.language] : [],
-          category: "OPEN_SOURCE",
           status: "IN_PROGRESS",
-          isFeatured: false,
-          isPublished: false,
-          syncFromGithub: true,
-          githubRepoId: String(repo.id),
-          githubFullName: repo.full_name,
-          githubDescription: repo.description,
-          githubStars: repo.stargazers_count,
-          githubForks: repo.forks_count,
-          githubPrimaryLanguage: repo.language,
-          githubTopics: repo.topics ?? [],
-          githubPushedAt: repo.pushed_at ? new Date(repo.pushed_at) : null,
+          ...desired,
           githubSyncedAt: new Date(),
         },
       });
       reposCreated += 1;
+      if (desired.isPublished) {
+        slugsToRevalidate.push(slug);
+      }
     }
 
-    if (reposCreated === 0 && reposUpdated === 0) {
+    if (!canAutoUnpublish && reposFetched > 0) {
+      console.warn(
+        "sync-github: skipping auto-unpublish because GitHub repo list may be incomplete.",
+      );
+    }
+
+    if (canAutoUnpublish) {
+      for (const project of existingProjects) {
+        if (
+          !project.syncFromGithub ||
+          !project.isPublished ||
+          processedProjectIds.has(project.id)
+        ) {
+          continue;
+        }
+
+        await prisma.project.update({
+          where: { id: project.id },
+          data: { isPublished: false },
+        });
+        reposUnpublished += 1;
+        slugsToRevalidate.push(project.slug);
+      }
+    }
+
+    if (
+      reposCreated === 0 &&
+      reposUpdated === 0 &&
+      reposUnpublished === 0
+    ) {
       console.log(
         `sync-github skipped: no changes detected (checked ${reposFetched} repos)`,
       );
@@ -321,7 +481,7 @@ export async function POST(request: Request): Promise<Response> {
         status: "SUCCESS",
         reposFetched,
         reposCreated,
-        reposUpdated,
+        reposUpdated: reposUpdated + reposUnpublished,
         reposSkipped,
         ranAt: syncedAt,
       },
@@ -339,6 +499,7 @@ export async function POST(request: Request): Promise<Response> {
       status: "synced",
       created: reposCreated,
       updated: reposUpdated,
+      unpublished: reposUnpublished,
       unchanged: reposUnchanged,
       skipped: reposSkipped,
       checked: reposFetched,
