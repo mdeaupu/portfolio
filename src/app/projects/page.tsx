@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { Metadata } from "next";
 import { FolderKanban } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { ProjectFilters } from "@/components/features/project-filters";
 import { CTABanner } from "@/components/features/cta-banner";
 
@@ -92,17 +91,18 @@ export default async function ProjectsPage() {
   return (
     <main className="max-w-7xl mx-auto px-6 py-12 space-y-12">
       {/* Header */}
-      <section className="space-y-4">
+      <section className="space-y-4" data-enter>
         <div className="flex items-center gap-3">
-          <Badge variant="secondary" className="w-fit">
-            <FolderKanban className="mr-1.5 h-3 w-3" />
+          <span className="font-mono text-xs tracking-wider uppercase text-foreground-muted flex items-center gap-2">
+            <FolderKanban className="h-4 w-4 text-accent" />
             Projects
-          </Badge>
+          </span>
+          <div className="h-px flex-1 bg-border" />
         </div>
-        
-        <div className="border-l-4 border-primary pl-6">
-          <h1 className="text-4xl md:text-5xl font-bold mb-3">My Projects.</h1>
-          <p className="text-lg text-muted-foreground max-w-3xl">
+
+        <div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3">My Projects.</h1>
+          <p className="text-lg text-foreground-secondary max-w-3xl">
             A showcase of real projects I&apos;ve built, from academic works to practical
             applications, focusing on solving real-world problems with technology.
           </p>

@@ -2,8 +2,8 @@ import { Metadata } from "next";
 import { User, MapPin, GraduationCap, Mail, Code2 } from "lucide-react";
 import { PageHeader } from "@/components/features/page-header";
 import { CTABanner } from "@/components/features/cta-banner";
+import { AvatarFrame } from "@/components/ui/avatar-frame";
 import { prisma } from "@/lib/prisma";
-import Image from "next/image";
 
 export const revalidate = 3600;
 
@@ -77,35 +77,43 @@ export default async function AboutPage() {
   const decorativeElement = (
     <div className="flex items-center gap-4">
       {/* Avatar card */}
-      <div className="bg-surface border border-border rounded-2xl p-4 w-32 h-32 flex items-center justify-center">
-        {profile.avatarUrl ? (
-          <Image
-            src={profile.avatarUrl}
-            alt={profile.name}
-            width={96}
-            height={96}
-            className="rounded-lg pixel-art"
-          />
-        ) : (
-          <div className="w-24 h-24 rounded-full bg-accent-soft flex items-center justify-center text-2xl font-bold text-accent">
-            {profile.name.charAt(0)}
-          </div>
-        )}
-      </div>
+      <AvatarFrame
+        src={profile.avatarUrl}
+        alt={profile.name}
+        size="lg"
+      />
 
       {/* Code window */}
-      <div className="bg-[#29292D] dark:bg-[#202023] border border-border-strong rounded-xl p-4 w-72 font-mono text-xs text-white">
-        <div className="flex gap-1.5 mb-3">
-          <div className="w-2 h-2 rounded-full bg-danger" />
-          <div className="w-2 h-2 rounded-full bg-warning" />
-          <div className="w-2 h-2 rounded-full bg-success" />
+      <div className="terminal-window w-72">
+        <div className="flex items-center justify-between px-3 py-2 bg-surface-muted border-b border-border">
+          <div className="flex gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-danger/70" />
+            <div className="w-2 h-2 rounded-full bg-warning/70" />
+            <div className="w-2 h-2 rounded-full bg-success/70" />
+          </div>
         </div>
-        <code className="block whitespace-pre-wrap">
-          {`const dezan = {\n  role: "${profile.role}"`}
-          {profile.location && `,\n  location: "${profile.location}"`}
-          {profile.availabilityStatus && `,\n  availability: "${profile.availabilityStatus}"`}
-          {`\n};`}
-        </code>
+        <div className="p-4">
+          <div className="font-mono text-xs text-foreground-secondary space-y-1">
+            <div className="terminal-line text-foreground-muted">{"{"}</div>
+            <div className="terminal-line grid grid-cols-[auto,1fr] gap-x-3 items-baseline pl-4 min-w-0">
+              <span className="text-foreground-muted whitespace-nowrap">role:</span>
+              <span className="text-accent break-words min-w-0">{`"${profile.role}"`}</span>
+            </div>
+            {profile.location && (
+              <div className="terminal-line grid grid-cols-[auto,1fr] gap-x-3 items-baseline pl-4 min-w-0">
+                <span className="text-foreground-muted whitespace-nowrap">location:</span>
+                <span className="text-accent break-words min-w-0">{`"${profile.location}"`}</span>
+              </div>
+            )}
+            {profile.availabilityStatus && (
+              <div className="terminal-line grid grid-cols-[auto,1fr] gap-x-3 items-baseline pl-4 min-w-0">
+                <span className="text-foreground-muted whitespace-nowrap">availability:</span>
+                <span className="text-success break-words min-w-0">{`"${profile.availabilityStatus}"`}</span>
+              </div>
+            )}
+            <div className="terminal-line text-foreground-muted">{"}"}</div>
+          </div>
+        </div>
       </div>
     </div>
   );

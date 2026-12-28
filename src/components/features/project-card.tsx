@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +29,15 @@ export function ProjectCard({
   isFeatured,
   status,
 }: ProjectCardProps) {
-  // Create clean monochrome fallback with monogram
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty("--mouse-x", `${(x / rect.width) * 100}%`);
+    el.style.setProperty("--mouse-y", `${(y / rect.height) * 100}%`);
+  };
+
   const getMonogram = (text: string) => {
     return text
       .split(" ")
@@ -39,15 +49,18 @@ export function ProjectCard({
 
   return (
     <Link href={`/projects/${slug}`} className="group block h-full">
-      <Card className="h-full transition-all duration-300 hover:shadow-lg hover:border-foreground/20">
+      <Card
+        className="spotlight-card h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 hover:border-accent/20"
+        onPointerMove={handlePointerMove}
+      >
         {/* Thumbnail */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-t-2xl bg-muted">
+        <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-surface-muted image-zoom-container">
           {imageUrl ? (
             <Image
               src={imageUrl}
               alt={title}
               fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-contain p-4 transition-transform duration-500 image-zoom"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-muted to-muted/50">
@@ -72,7 +85,7 @@ export function ProjectCard({
               </Badge>
             )}
           </div>
-          <h3 className="text-lg font-bold line-clamp-1 group-hover:text-primary transition-colors">
+          <h3 className="text-lg font-bold line-clamp-1 group-hover:text-accent transition-colors">
             {title}
           </h3>
           {subtitle && (

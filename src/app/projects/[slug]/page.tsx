@@ -214,13 +214,13 @@ export default async function ProjectDetailPage({
         </div>
 
         {/* Preview Image */}
-        <div className="relative aspect-video rounded-2xl overflow-hidden border bg-muted">
+        <div className="relative aspect-video rounded-xl overflow-hidden border bg-surface-muted image-zoom-container">
           {project.imageUrl ? (
             <Image
               src={project.imageUrl}
               alt={project.title}
               fill
-              className="object-cover"
+              className="object-contain p-4 image-zoom"
               priority
             />
           ) : (

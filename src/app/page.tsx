@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, Briefcase, GraduationCap, Award } from "lucide-react";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/features/project-card";
 import { GithubSummary } from "@/components/features/github-summary";
 import { CTABanner } from "@/components/features/cta-banner";
+import { AvatarFrame } from "@/components/ui/avatar-frame";
 import { sanitizeExternalUrl, formatDateRange } from "@/lib/format";
 
 export const revalidate = 3600;
@@ -136,17 +136,20 @@ export default async function HomePage() {
       />
       <main className="max-w-7xl mx-auto px-6 py-12 space-y-16 md:space-y-24">
       {/* Hero Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+      <section className="ambient-aura grid grid-cols-1 lg:grid-cols-2 gap-12 items-start relative" data-enter>
         <div className="space-y-6">
-          <Badge variant="secondary" className="w-fit">
+          <div className="flex items-center gap-3">
+          <span className="font-mono text-xs tracking-wider uppercase text-foreground-muted">
             Hi, I&apos;m {profile?.name || "Dezan"}
-          </Badge>
-          
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+          </span>
+            <div className="h-px flex-1 bg-border max-w-[120px]" />
+          </div>
+
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.05] tracking-tight">
             {profile?.headline || profile?.role || "Software & AI Engineering"}
           </h1>
           
-          <p className="text-lg text-muted-foreground leading-relaxed">
+          <p className="text-lg text-foreground-secondary leading-relaxed">
             {profile?.bio || "Building scalable, useful, and impactful digital solutions."}
           </p>
           
@@ -176,7 +179,7 @@ export default async function HomePage() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-foreground-muted hover:text-accent transition-colors"
                     aria-label={link.label || link.platform}
                   >
                     {platform === "github" && <FaGithub className="h-5 w-5" />}
@@ -189,50 +192,52 @@ export default async function HomePage() {
           )}
         </div>
 
-        {/* Code Window Motif */}
-        <div className="rounded-2xl border bg-muted/30 p-6 backdrop-blur-sm">
-          <div className="flex items-center gap-2 mb-4">
+        {/* Code Window Motif — Terminal */}
+        <div className="terminal-window">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-surface-muted border-b border-border">
             <div className="flex gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-red-500/60"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500/60"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500/60"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-danger/70"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-warning/70"></div>
+              <div className="w-2.5 h-2.5 rounded-full bg-success/70"></div>
             </div>
+            <span className="font-mono text-xs text-foreground-muted">
+              mdeaupu@dezan:~$<span className="cursor-blink" aria-hidden="true" />
+            </span>
           </div>
-          
-          <div className="flex gap-6">
-            {profile?.avatarUrl && (
-              <div className="shrink-0">
-                <Image
-                  src={profile.avatarUrl}
-                  alt={profile.name}
-                  width={120}
-                  height={120}
-                  className="rounded-lg pixel-art"
-                />
-              </div>
-            )}
-            
-            <div className="font-mono text-xs md:text-sm space-y-1 text-foreground/80 overflow-x-auto">
-              <div>{"{"}</div>
-              <div className="pl-4">
-                <span className="text-muted-foreground">&quot;role&quot;:</span>{" "}
-                <span className="text-green-600 dark:text-green-400">&quot;{profile?.role || "Student"}&quot;</span>
-                {!profile?.location && !profile?.availabilityStatus ? "" : ","}
-              </div>
-              {profile?.location && (
-                <div className="pl-4">
-                  <span className="text-muted-foreground">&quot;location&quot;:</span>{" "}
-                  <span className="text-green-600 dark:text-green-400">&quot;{profile.location}&quot;</span>
-                  {!profile?.availabilityStatus ? "" : ","}
+
+          <div className="p-6">
+            <div className="flex gap-6 items-start">
+              {profile?.avatarUrl && (
+                <div className="shrink-0">
+                  <AvatarFrame
+                    src={profile.avatarUrl}
+                    alt={profile.name}
+                    size="md"
+                    showStatus
+                  />
                 </div>
               )}
-              {profile?.availabilityStatus && (
-                <div className="pl-4">
-                  <span className="text-muted-foreground">&quot;status&quot;:</span>{" "}
-                  <span className="text-green-600 dark:text-green-400">&quot;{profile.availabilityStatus}&quot;</span>
+
+              <div className="font-mono text-xs md:text-sm space-y-1 text-foreground-secondary overflow-x-auto flex-1 min-w-0">
+                <div className="terminal-line text-foreground-muted">{"{"}</div>
+                <div className="terminal-line grid grid-cols-[auto,1fr] gap-x-3 items-baseline pl-4 min-w-0">
+                  <span className="text-foreground-muted whitespace-nowrap">&quot;role&quot;:</span>
+                  <span className="text-accent break-words min-w-0">&quot;{profile?.role || "Student"}&quot;{(!profile?.location && !profile?.availabilityStatus) ? "" : ","}</span>
                 </div>
-              )}
-              <div>{"}"}</div>
+                {profile?.location && (
+                  <div className="terminal-line grid grid-cols-[auto,1fr] gap-x-3 items-baseline pl-4 min-w-0">
+                    <span className="text-foreground-muted whitespace-nowrap">&quot;location&quot;:</span>
+                    <span className="text-accent break-words min-w-0">&quot;{profile.location}&quot;{!profile?.availabilityStatus ? "" : ","}</span>
+                  </div>
+                )}
+                {profile?.availabilityStatus && (
+                  <div className="terminal-line grid grid-cols-[auto,1fr] gap-x-3 items-baseline pl-4 min-w-0">
+                    <span className="text-foreground-muted whitespace-nowrap">&quot;status&quot;:</span>
+                    <span className="text-success break-words min-w-0">&quot;{profile.availabilityStatus}&quot;</span>
+                  </div>
+                )}
+                <div className="terminal-line text-foreground-muted">{"}"}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -272,7 +277,7 @@ export default async function HomePage() {
           <h2 className="text-2xl font-bold">Tech Stack</h2>
           <div className="flex flex-wrap gap-2">
             {techStackPreview.map((tech) => (
-              <Badge key={tech} variant="outline" className="text-sm">
+              <Badge key={tech} variant="outline" className="tech-pill text-sm">
                 {tech}
               </Badge>
             ))}

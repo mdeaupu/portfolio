@@ -2,8 +2,8 @@ import { Metadata } from "next";
 import { Briefcase, Code, Users, BookOpen } from "lucide-react";
 import { PageHeader } from "@/components/features/page-header";
 import { ExperienceFilters } from "@/components/features/experience-filters";
+import { AvatarFrame } from "@/components/ui/avatar-frame";
 import { prisma } from "@/lib/prisma";
-import Image from "next/image";
 import Link from "next/link";
 
 export const revalidate = 3600;
@@ -93,22 +93,14 @@ export default async function ExperiencePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Sidebar */}
           <aside className="lg:col-span-4">
-            <div className="sticky top-24 bg-surface border border-border rounded-2xl p-6">
+            <div className="sticky top-24 bg-surface border border-border rounded-xl p-6 card-elevated">
               {/* Avatar */}
               <div className="flex justify-center mb-6">
-                {profile.avatarUrl ? (
-                  <Image
-                    src={profile.avatarUrl}
-                    alt={profile.name}
-                    width={120}
-                    height={120}
-                    className="rounded-lg pixel-art"
-                  />
-                ) : (
-                  <div className="w-32 h-32 rounded-full bg-accent-soft flex items-center justify-center text-3xl font-bold text-accent">
-                    {profile.name.charAt(0)}
-                  </div>
-                )}
+                <AvatarFrame
+                  src={profile.avatarUrl}
+                  alt={profile.name}
+                  size="md"
+                />
               </div>
 
               {/* Experience Highlights */}

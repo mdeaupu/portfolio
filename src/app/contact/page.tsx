@@ -3,8 +3,8 @@ import { Mail, MapPin, Briefcase, Users, FlaskConical, Code2 } from "lucide-reac
 import { PageHeader } from "@/components/features/page-header";
 import { ContactForm } from "@/components/features/contact-form";
 import { CopyButton } from "@/components/features/copy-button";
+import { AvatarFrame } from "@/components/ui/avatar-frame";
 import { prisma } from "@/lib/prisma";
-import Image from "next/image";
 import { sanitizeExternalUrl } from "@/lib/format";
 import { FaGithub, FaLinkedin, FaInstagram, FaYoutube } from "react-icons/fa";
 
@@ -56,7 +56,7 @@ export default async function ContactPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
         {/* Left - Intro section with avatar */}
         <div className="lg:col-span-4">
-          <div className="bg-accent-soft/60 dark:bg-accent-soft border border-accent/20 rounded-2xl p-8 relative overflow-hidden">
+          <div className="bg-accent-soft/60 dark:bg-accent-soft border border-accent/20 rounded-xl p-8 relative overflow-hidden card-elevated">
             {/* Decorative dots pattern */}
             <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
               <div className="grid grid-cols-8 gap-2 p-4">
@@ -69,19 +69,12 @@ export default async function ContactPage() {
             <div className="relative">
               {/* Avatar */}
               <div className="flex justify-center mb-6">
-                {profile.avatarUrl ? (
-                  <Image
-                    src={profile.avatarUrl}
-                    alt={profile.name}
-                    width={120}
-                    height={120}
-                    className="rounded-lg pixel-art"
-                  />
-                ) : (
-                  <div className="w-32 h-32 rounded-full bg-surface flex items-center justify-center text-3xl font-bold text-accent">
-                    {profile.name.charAt(0)}
-                  </div>
-                )}
+                <AvatarFrame
+                  src={profile.avatarUrl}
+                  alt={profile.name}
+                  size="md"
+                  fallback={profile.name.charAt(0)}
+                />
               </div>
 
               <h3 className="text-xl font-bold text-foreground text-center mb-2">
