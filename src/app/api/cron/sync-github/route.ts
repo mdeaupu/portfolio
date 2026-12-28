@@ -33,6 +33,56 @@ interface ExistingProject {
   repoUrl: string | null;
   githubRepoId: string | null;
   isPublished: boolean;
+  syncFromGithub: boolean;
+  githubFullName: string | null;
+  githubDescription: string | null;
+  githubStars: number;
+  githubForks: number;
+  githubPrimaryLanguage: string | null;
+  githubTopics: string[];
+  githubPushedAt: Date | null;
+}
+
+function normalizeText(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeTopics(topics: string[] | null | undefined): string {
+  return JSON.stringify(
+    [...(topics ?? [])]
+      .map((topic) => topic.trim().toLowerCase())
+      .filter(Boolean)
+      .sort(),
+  );
+}
+
+function normalizeTimestamp(value: Date | string | null | undefined): number | null {
+  if (value == null || value === "") return null;
+  const date = value instanceof Date ? value : new Date(value);
+  const time = date.getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+function hasRepoChanges(
+  existing: ExistingProject,
+  repo: GitHubRepoPayload,
+): boolean {
+  return (
+    existing.syncFromGithub !== true ||
+    normalizeText(existing.githubRepoId) !== normalizeText(String(repo.id)) ||
+    normalizeText(existing.githubFullName) !== normalizeText(repo.full_name) ||
+    normalizeText(existing.githubDescription) !==
+      normalizeText(repo.description) ||
+    existing.githubStars !== repo.stargazers_count ||
+    existing.githubForks !== repo.forks_count ||
+    normalizeText(existing.githubPrimaryLanguage) !==
+      normalizeText(repo.language) ||
+    normalizeTopics(existing.githubTopics) !== normalizeTopics(repo.topics) ||
+    normalizeTimestamp(existing.githubPushedAt) !==
+      normalizeTimestamp(repo.pushed_at)
+  );
 }
 
 function normalizeRepoUrl(input: string | null | undefined): string | null {
@@ -93,6 +143,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 
+  const force =
+    new URL(request.url).searchParams.get("force")?.toLowerCase() === "true";
   const username = process.env.GITHUB_USERNAME?.trim() || "mdeaupu";
   const topic = (
     process.env.GITHUB_PORTFOLIO_TOPIC?.trim() || DEFAULT_TOPIC
@@ -111,6 +163,7 @@ export async function POST(request: Request): Promise<Response> {
   let reposFetched = 0;
   let reposCreated = 0;
   let reposUpdated = 0;
+  let reposUnchanged = 0;
   let reposSkipped = 0;
   const slugsToRevalidate: string[] = [];
 
@@ -137,6 +190,14 @@ export async function POST(request: Request): Promise<Response> {
         repoUrl: true,
         githubRepoId: true,
         isPublished: true,
+        syncFromGithub: true,
+        githubFullName: true,
+        githubDescription: true,
+        githubStars: true,
+        githubForks: true,
+        githubPrimaryLanguage: true,
+        githubTopics: true,
+        githubPushedAt: true,
       },
     });
 
@@ -166,6 +227,11 @@ export async function POST(request: Request): Promise<Response> {
         (normalizedUrl ? byRepoUrl.get(normalizedUrl) : undefined);
 
       if (matched) {
+        if (!force && !hasRepoChanges(matched, repo)) {
+          reposUnchanged += 1;
+          continue;
+        }
+
         await prisma.project.update({
           where: { id: matched.id },
           data: {
@@ -234,6 +300,20 @@ export async function POST(request: Request): Promise<Response> {
       reposCreated += 1;
     }
 
+    if (reposCreated === 0 && reposUpdated === 0) {
+      console.log(
+        `sync-github skipped: no changes detected (checked ${reposFetched} repos)`,
+      );
+      return Response.json(
+        {
+          status: "skipped",
+          reason: "No changes detected",
+          checked: reposFetched,
+        },
+        { status: 200 },
+      );
+    }
+
     const syncedAt = new Date();
     await prisma.syncLog.create({
       data: {
@@ -256,11 +336,12 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     return Response.json({
-      ok: true,
-      reposFetched,
-      reposCreated,
-      reposUpdated,
-      reposSkipped,
+      status: "synced",
+      created: reposCreated,
+      updated: reposUpdated,
+      unchanged: reposUnchanged,
+      skipped: reposSkipped,
+      checked: reposFetched,
       syncedAt: syncedAt.toISOString(),
     });
   } catch (error) {
