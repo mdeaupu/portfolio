@@ -240,9 +240,10 @@ function isAuthorized(request: Request, secret: string): boolean {
 export async function POST(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET?.trim();
   if (!secret) {
+    console.error("sync-github: CRON_SECRET is not set.");
     return Response.json(
-      { ok: false, error: "CRON_SECRET is not set." },
-      { status: 500 },
+      { ok: false, error: "Service unavailable." },
+      { status: 503 },
     );
   }
 
@@ -525,7 +526,7 @@ export async function POST(request: Request): Promise<Response> {
       console.error("Failed to write SyncLog:", logError);
     }
     return Response.json(
-      { ok: false, error: message.slice(0, 500) },
+      { ok: false, error: "Sync failed." },
       { status: 500 },
     );
   }

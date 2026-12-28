@@ -10,33 +10,53 @@ export const dynamic = "force-dynamic";
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_WINDOW = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX = 5; // 5 requests per window
+const RATE_LIMIT_MAX_ENTRIES = 1000;
+const MAX_BODY_BYTES = 16 * 1024;
 
-function cleanupExpiredEntries() {
-  const now = Date.now();
-  for (const [key, value] of rateLimitMap.entries()) {
+function evictRateLimitEntry(now: number) {
+  for (const [key, value] of rateLimitMap) {
     if (now > value.resetAt) {
       rateLimitMap.delete(key);
+      return;
     }
+  }
+
+  const oldestKey = rateLimitMap.keys().next().value;
+  if (oldestKey !== undefined) {
+    rateLimitMap.delete(oldestKey);
   }
 }
 
 function checkRateLimit(ip: string): boolean {
-  cleanupExpiredEntries();
-  
   const now = Date.now();
   const record = rateLimitMap.get(ip);
-  
+
   if (!record || now > record.resetAt) {
+    if (rateLimitMap.size >= RATE_LIMIT_MAX_ENTRIES) {
+      evictRateLimitEntry(now);
+    }
     rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
     return true;
   }
-  
+
   if (record.count >= RATE_LIMIT_MAX) {
     return false;
   }
-  
+
   record.count++;
   return true;
+}
+
+function removeNonPrintableControls(value: string): string {
+  let result = "";
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    const isControl = code <= 0x1f || (code >= 0x7f && code <= 0x9f);
+    if (!isControl || code === 0x0a) {
+      result += char;
+    }
+  }
+  return result;
 }
 
 function getClientIp(request: NextRequest): string {
@@ -65,10 +85,46 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Parse JSON body
-    let body;
+    const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+    if (!contentType.startsWith("application/json")) {
+      return NextResponse.json(
+        { ok: false, error: "Unsupported media type. Expected application/json." },
+        { status: 415 }
+      );
+    }
+
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader) {
+      const contentLength = Number(contentLengthHeader);
+      if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+        return NextResponse.json(
+          { ok: false, error: "Request body too large." },
+          { status: 413 }
+        );
+      }
+    }
+
+    let rawBody: string;
     try {
-      body = await request.json();
+      rawBody = await request.text();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Invalid request body" },
+        { status: 400 }
+      );
+    }
+
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_BODY_BYTES) {
+      return NextResponse.json(
+        { ok: false, error: "Request body too large." },
+        { status: 413 }
+      );
+    }
+
+    // Parse JSON body
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
     } catch {
       return NextResponse.json(
         { ok: false, error: "Invalid request body" },
@@ -116,7 +172,8 @@ export async function POST(request: NextRequest) {
     // Sanitize subject and name to prevent email header injection (CRLF)
     const safeName = data.name.replace(/[\r\n]/g, "");
     const safeSubject = data.subject.replace(/[\r\n]/g, "");
-    
+    const safeMessage = removeNonPrintableControls(data.message);
+
     // Send email via Resend
     const resend = new Resend(apiKey);
     const emailResult = await resend.emails.send({
@@ -127,12 +184,12 @@ export async function POST(request: NextRequest) {
       subject: `[Dezan.dev] ${safeSubject} - ${safeName}`,
       text: `New contact form submission:
 
-Name: ${data.name}
+Name: ${safeName}
 Email: ${data.email}
-Subject: ${data.subject}
+Subject: ${safeSubject}
 
 Message:
-${data.message}`,
+${safeMessage}`,
     });
 
     // Check for errors from Resend
