@@ -70,6 +70,15 @@ export default async function ExperiencePage() {
         decorativeElement={decorativeElement}
       />
 
+      <div className="mb-6 flex justify-end">
+        <Link
+          href="/resume"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+        >
+          View print-ready Resume <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+
       {experiences.length === 0 ? (
         // Empty state
         <div className="text-center py-16">

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { ArrowRight, Briefcase, GraduationCap, Award } from "lucide-react";
+import { ArrowRight, Briefcase, GraduationCap, Award, FileText } from "lucide-react";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -99,8 +99,12 @@ export default async function HomePage() {
 
   // Collect unique tech tags
   const allTechTags = new Set<string>();
-  projects.forEach((p) => p.techStack.forEach((tech) => allTechTags.add(tech)));
-  experiences.forEach((e) => e.technologies.forEach((tech) => allTechTags.add(tech)));
+  const addTechTag = (tech: string) => {
+    const normalized = normalizeLanguage(tech);
+    if (normalized) allTechTags.add(normalized);
+  };
+  projects.forEach((p) => p.techStack.forEach(addTechTag));
+  experiences.forEach((e) => e.technologies.forEach(addTechTag));
   const techStackPreview = Array.from(allTechTags).slice(0, 8);
 
   // Safe social links
@@ -169,6 +173,17 @@ export default async function HomePage() {
                 </Link>
               </Button>
             )}
+            <Button
+              asChild
+              size="lg"
+              variant="ghost"
+              className="text-accent hover:bg-accent-soft hover:text-accent"
+            >
+              <Link href="/resume">
+                <FileText className="mr-2 h-4 w-4" />
+                Resume
+              </Link>
+            </Button>
           </div>
           
           {safeSocialLinks.length > 0 && (

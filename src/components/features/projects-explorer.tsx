@@ -290,7 +290,9 @@ export function ProjectsExplorer({
           (project.subtitle ?? "").toLowerCase().includes(normalizedQuery) ||
           displaySummary.toLowerCase().includes(normalizedQuery) ||
           project.techStack.some((tech) =>
-            tech.toLowerCase().includes(normalizedQuery)
+            (normalizeLanguage(tech) ?? tech)
+              .toLowerCase()
+              .includes(normalizedQuery)
           )
         );
       }

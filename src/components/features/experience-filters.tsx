@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { formatDateRange, formatExperienceType } from "@/lib/format";
 import { sanitizeExternalUrl } from "@/lib/format";
+import { normalizeLanguage } from "@/lib/project-display";
 import { Briefcase, Building2, Users, Code, ExternalLink, MapPin } from "lucide-react";
 
 type ExperienceType = "EMPLOYMENT" | "INTERNSHIP" | "FREELANCE" | "ORGANIZATION" | "VOLUNTEER" | "COMMITTEE" | "PROJECT_BASED";
@@ -190,7 +191,7 @@ export function ExperienceFilters({ experiences }: ExperienceFiltersProps) {
                           key={i}
                           className="px-3 py-1 rounded-full bg-surface-muted text-foreground-secondary text-xs font-medium"
                         >
-                          {tech}
+                          {normalizeLanguage(tech) ?? tech}
                         </span>
                       ))}
                     </div>

@@ -1,9 +1,11 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { User, MapPin, GraduationCap, Mail, Code2 } from "lucide-react";
 import { PageHeader } from "@/components/features/page-header";
 import { CTABanner } from "@/components/features/cta-banner";
 import { AvatarFrame } from "@/components/ui/avatar-frame";
 import { prisma } from "@/lib/prisma";
+import { normalizeLanguage } from "@/lib/project-display";
 
 export const revalidate = 3600;
 
@@ -56,9 +58,13 @@ export default async function AboutPage() {
 
   // Collect unique tech stack from projects, experiences, and certifications
   const allTechStack = new Set<string>();
-  projects.forEach((p) => p.techStack.forEach((t: string) => allTechStack.add(t)));
-  experiences.forEach((e) => e.technologies.forEach((t: string) => allTechStack.add(t)));
-  certifications.forEach((c) => c.skills.forEach((s: string) => allTechStack.add(s)));
+  const addTech = (tech: string) => {
+    const normalized = normalizeLanguage(tech);
+    if (normalized) allTechStack.add(normalized);
+  };
+  projects.forEach((p) => p.techStack.forEach(addTech));
+  experiences.forEach((e) => e.technologies.forEach(addTech));
+  certifications.forEach((c) => c.skills.forEach(addTech));
   const techStackArray = Array.from(allTechStack).sort();
 
   // Collect unique project categories
@@ -126,6 +132,15 @@ export default async function AboutPage() {
         description="Get to know me better — my background, interests, skills, and what drives me in the world of technology."
         decorativeElement={decorativeElement}
       />
+
+      <div className="mb-6 flex justify-end">
+        <Link
+          href="/resume"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+        >
+          View print-ready Resume <span aria-hidden="true">→</span>
+        </Link>
+      </div>
 
       {/* Bento cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12">

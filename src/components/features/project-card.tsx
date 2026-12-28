@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { ProjectVisualFallback } from "./project-visual-fallback";
 import { formatProjectStatus } from "@/lib/format";
-import { getDisplaySummary } from "@/lib/project-display";
+import { getDisplaySummary, normalizeLanguage } from "@/lib/project-display";
 
 interface ProjectCardProps {
   slug: string;
@@ -42,6 +42,14 @@ export function ProjectCard({
   githubFullName,
 }: ProjectCardProps) {
   const displaySummary = getDisplaySummary({ description, githubDescription });
+  const normalizedLanguage = normalizeLanguage(githubPrimaryLanguage);
+  const normalizedTechStack = Array.from(
+    new Set(
+      techStack
+        .map((tech) => normalizeLanguage(tech))
+        .filter((tech): tech is string => tech !== null)
+    )
+  );
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -71,7 +79,7 @@ export function ProjectCard({
             <ProjectVisualFallback
               slug={slug}
               category={category}
-              githubPrimaryLanguage={githubPrimaryLanguage}
+              githubPrimaryLanguage={normalizedLanguage}
               githubStars={githubStars}
               githubForks={githubForks}
               summary={displaySummary}
@@ -113,7 +121,7 @@ export function ProjectCard({
 
         <CardFooter>
           <div className="flex flex-wrap gap-1.5">
-            {techStack.slice(0, 4).map((tech) => (
+            {normalizedTechStack.slice(0, 4).map((tech) => (
               <Badge
                 key={tech}
                 variant="secondary"
@@ -122,9 +130,9 @@ export function ProjectCard({
                 {tech}
               </Badge>
             ))}
-            {techStack.length > 4 && (
+            {normalizedTechStack.length > 4 && (
               <Badge variant="secondary" className="text-xs font-normal">
-                +{techStack.length - 4}
+                +{normalizedTechStack.length - 4}
               </Badge>
             )}
           </div>

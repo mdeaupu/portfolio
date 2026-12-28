@@ -41,6 +41,7 @@ const NAV_ITEMS = [
   { name: "education", href: "/education", label: "Education" },
   { name: "certifications", href: "/certifications", label: "Certifications" },
   { name: "projects", href: "/projects", label: "Projects" },
+  { name: "resume", href: "/resume", label: "Resume" },
   { name: "contact", href: "/contact", label: "Contact" },
 ] as const;
 
@@ -484,7 +485,7 @@ export function CommandShell({ projects }: CommandShellProps) {
           "  clear                    Clear shell history",
           "",
           "Quick navigation",
-          "  home  about  experience  education  certifications  projects  contact",
+          "  home  about  experience  education  certifications  projects  resume  contact",
         ],
       });
       return;

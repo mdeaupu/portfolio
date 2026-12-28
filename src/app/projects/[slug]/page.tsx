@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectGallery } from "@/components/features/project-gallery";
 import { ProjectCard } from "@/components/features/project-card";
 import { ProjectVisualFallback } from "@/components/features/project-visual-fallback";
+import { CliReplay } from "@/components/features/cli-replay";
 import {
   sanitizeExternalUrl,
   formatDateRange,
@@ -94,6 +95,14 @@ export default async function ProjectDetailPage({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   const displaySummary = getDisplaySummary(project);
+  const primaryLanguage = normalizeLanguage(project.githubPrimaryLanguage);
+  const normalizedTechStack = Array.from(
+    new Set(
+      project.techStack
+        .map((tech) => normalizeLanguage(tech))
+        .filter((tech): tech is string => tech !== null)
+    )
+  );
 
   // Related projects
   const relatedProjects = await prisma.project.findMany({
@@ -228,7 +237,7 @@ export default async function ProjectDetailPage({
             <ProjectVisualFallback
               slug={project.slug}
               category={project.category}
-              githubPrimaryLanguage={project.githubPrimaryLanguage}
+              githubPrimaryLanguage={primaryLanguage}
               githubStars={project.githubStars}
               githubForks={project.githubForks}
               summary={displaySummary}
@@ -290,6 +299,9 @@ export default async function ProjectDetailPage({
         </section>
       )}
 
+      {/* Interactive CLI Replay — only rendered for projects with a replay config */}
+      <CliReplay slug={project.slug} />
+
       {/* Features & Tech Stack */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {project.features.length > 0 && (
@@ -309,14 +321,14 @@ export default async function ProjectDetailPage({
           </div>
         )}
 
-        {project.techStack.length > 0 && (
+        {normalizedTechStack.length > 0 && (
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Layers className="h-6 w-6 text-primary" />
               <h2 className="text-2xl font-bold">Technology Stack</h2>
             </div>
             <div className="flex flex-wrap gap-2">
-              {project.techStack.map((tech) => (
+              {normalizedTechStack.map((tech) => (
                 <Badge key={tech} variant="secondary" className="text-sm">
                   {tech}
                 </Badge>
@@ -396,14 +408,14 @@ export default async function ProjectDetailPage({
                 <div className="text-2xl font-bold">{project.githubForks}</div>
               </div>
             )}
-            {project.githubPrimaryLanguage && (
+            {primaryLanguage && (
               <div>
                 <div className="flex items-center gap-1.5 text-muted-foreground text-sm mb-1">
                   <Code2 className="h-4 w-4" />
                   Language
                 </div>
                 <div className="text-lg font-semibold">
-                  {normalizeLanguage(project.githubPrimaryLanguage)}
+                  {primaryLanguage}
                 </div>
               </div>
             )}
@@ -459,7 +471,7 @@ export default async function ProjectDetailPage({
                 status={relatedProject.status}
                 category={relatedProject.category}
                 githubDescription={relatedProject.githubDescription}
-                githubPrimaryLanguage={relatedProject.githubPrimaryLanguage}
+                githubPrimaryLanguage={normalizeLanguage(relatedProject.githubPrimaryLanguage)}
                 githubStars={relatedProject.githubStars}
                 githubForks={relatedProject.githubForks}
                 githubFullName={relatedProject.githubFullName}

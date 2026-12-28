@@ -485,6 +485,17 @@
   }
 }
 
+@keyframes cli-replay-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Motion & hover */
 @layer components {
   .card-hover {
@@ -568,5 +579,71 @@
 
   .tech-pill:hover {
     transform: none !important;
+  }
+}
+
+/* Print — clean, ink-friendly A4 resume output */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  nav,
+  footer,
+  .resume-no-print {
+    display: none !important;
+  }
+
+  .surface-texture::before,
+  .ambient-aura::before,
+  .cursor-blink::after {
+    display: none !important;
+  }
+
+  .resume-page {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .resume-page * {
+    color: #111111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .resume-page .eyebrow,
+  .resume-page .resume-section h2 {
+    color: #444444 !important;
+  }
+
+  .resume-page a {
+    text-decoration: none !important;
+  }
+
+  .resume-item,
+  .resume-section {
+    break-inside: avoid;
+  }
+
+  .resume-page h1,
+  .resume-page h2,
+  .resume-page h3 {
+    break-after: avoid;
   }
 }
